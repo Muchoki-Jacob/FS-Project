@@ -1,0 +1,29 @@
+/* Global styles: loads Tailwind and the design tokens, and sets page-wide defaults. */
+
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Scroll cue loop: the dot drifts down the line and fades (docs/animations.md, item 5). */
+@theme {
+  --animate-scroll-cue: scroll-cue 1.8s ease-in-out infinite;
+
+  @keyframes scroll-cue {
+    0% {
+      transform: translateY(0);
+      opacity: 0;
+    }
+    30% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(2.5rem);
+      opacity: 0;
+    }
+  }
+}
+
+body {
+  background: var(--color-night);
+  color: var(--color-cream);
+  font-family: var(--font-body);
+}

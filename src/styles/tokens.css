@@ -1,0 +1,29 @@
+/* Design tokens: the only place colours, fonts and spacing are defined (placeholders until brand is final). */
+
+/* "static" emits every token as a CSS variable on :root, even if no Tailwind class uses it yet.
+   Each token also becomes a Tailwind class, e.g. bg-sunset-orange, text-cream, font-display. */
+@theme static {
+  /* Sky ramp, in story order: golden hour to night. */
+  --color-sky-gold: #f6d58e;
+  --color-sunset-orange: #f08a3c;
+  --color-dusk: #7a3e5c;
+  --color-night: #1c1530;
+
+  /* Text and surfaces. */
+  --color-cream: #fff4e3;
+  --color-ink: #2a1d1a;
+
+  /* Fonts: system placeholders so nothing extra is downloaded until fonts are confirmed. */
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-label: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+:root {
+  /* Spacing scale. */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 2rem;
+  --space-xl: 4rem;
+}
