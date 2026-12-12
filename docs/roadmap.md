@@ -16,9 +16,12 @@ Tick items off as they are done.
 - [x] Add content files, including the ticket link placeholder.
 
 ## Phase 3: First chapters
-- [ ] Gate chapter.
-- [ ] Arrival chapter with the camera walk and sky shift.
-- [ ] Screen chapter.
+- [x] Gate chapter.
+- [x] Gate chapter rebuilt around one photograph: live text, wind, door cut-outs, opening.
+- [x] Interior picture for the doorway (`public/images/interior-scene.png`): the picnic ground
+  behind the doors, with brand text and the "Walk In" step.
+- [x] Arrival chapter with the camera walk and sky shift.
+- [x] Screen chapter.
 
 ## Phase 4: Story and tickets
 - [ ] Remaining chapters.

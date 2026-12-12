@@ -9,8 +9,15 @@ get the ticket link.
 ## The journey (working draft)
 Each step is one chapter, one file in `src/components/chapters/`.
 
-1. Gate: a calm opening scene with one clear action to begin.
-2. Arrival: the camera moves into the outdoor cinema space as the sky turns golden.
+1. Gate: a photograph of two wooden garden doors at golden hour, slightly ajar, with
+   warm light between them and a gentle wind in the palms and grass. One line ("The
+   popcorn is already popping.") and one gold plaque button ("Come In") open the doors
+   and carry the visitor through them into the picnic ground, where "FILM SUNSET" and
+   "Unforgettable outdoor movie experience" appear with a "Walk In" plaque. Walking in
+   moves on toward the big screen and hands over to the Arrival chapter. Scrolling is
+   locked until then. Wording keeps a cinema and popcorn tone.
+2. Arrival: scrolling walks the camera across the lawn toward the screen, as the sun
+   sets and the sky deepens to dusk.
 3. The screen: the big screen lights up and shows the Film Sunset feeling.
 4. The night: a short moment about what a Film Sunset evening is like.
 5. Choose your night: the visitor sees the upcoming night and its ticket link.

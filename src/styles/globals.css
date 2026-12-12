@@ -22,6 +22,20 @@
   }
 }
 
+/* The gate plaque's outline: a rectangle with its four corners cut off (depth set by --plaque-corner). */
+@utility plaque-shape {
+  clip-path: polygon(
+    var(--plaque-corner) 0,
+    calc(100% - var(--plaque-corner)) 0,
+    100% var(--plaque-corner),
+    100% calc(100% - var(--plaque-corner)),
+    calc(100% - var(--plaque-corner)) 100%,
+    var(--plaque-corner) 100%,
+    0 calc(100% - var(--plaque-corner)),
+    0 var(--plaque-corner)
+  );
+}
+
 body {
   background: var(--color-night);
   color: var(--color-cream);

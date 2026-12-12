@@ -9,6 +9,38 @@
   --color-dusk: #7a3e5c;
   --color-night: #1c1530;
 
+  /* Sunset gold, the dominant family: a richer gold between the pale sky and the orange. */
+  --color-sunset-gold: #f2b84b;
+
+  /* Garden bloom, accents only (petals, bunting, posters). Never louder than the gold. */
+  --color-rose: #c8566b;
+  --color-blossom-pink: #f2a9b8;
+  --color-poppy: #e0533d;
+  --color-lavender: #a99ad1;
+
+  /* Garden green, for the ground and surroundings. Soft, not neon. */
+  --color-leaf: #5f8a4f;
+  --color-grass: #8fb26b;
+
+  /* Warm timber for the cinema doors and the garden fence. */
+  --color-wood: #8a5a34;
+
+  /* The gate headline: a dark warm brown, read against the golden sky. */
+  --color-cocoa: #712619;
+
+  /* The brass plaque on the gate's "Come In" button: light at the top, deeper at the bottom, darker rim. */
+  --color-plaque-light: #edc47b;
+  --color-plaque: #e7b86a;
+  --color-plaque-deep: #cd9a51;
+  --color-plaque-rim: #7f5422;
+
+  /* Tickets button only. No other element may use it, so the ticket action always stands out. */
+  --color-ticket: #0b6e99;
+
+  /* Wind mask debug view only (SHOW_WIND_MASK in src/content/gateWind.ts): moving areas and still areas. */
+  --color-debug-moving: #ff2a2a;
+  --color-debug-still: #2a6bff;
+
   /* Text and surfaces. */
   --color-cream: #fff4e3;
   --color-ink: #2a1d1a;
@@ -17,6 +49,13 @@
   --font-display: Georgia, "Times New Roman", serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-label: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* A soft cream halo that lifts dark text off a bright, busy sky. */
+  --text-shadow-glow: 0 0 0.3em var(--color-cream), 0 0 0.9em var(--color-cream);
+
+  /* Cream text over a moving photograph: a dark lift for contrast plus a warm sunset glow. */
+  --text-shadow-lift: 0 0.04em 0.18em color-mix(in srgb, var(--color-ink) 70%, transparent),
+    0 0 0.8em color-mix(in srgb, var(--color-sunset-gold) 55%, transparent);
 }
 
 :root {
@@ -26,4 +65,8 @@
   --space-md: 1rem;
   --space-lg: 2rem;
   --space-xl: 4rem;
+
+  /* How deeply the plaque's corners are cut, and its rim thickness. */
+  --plaque-corner: 0.55em;
+  --plaque-rim: 2px;
 }

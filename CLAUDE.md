@@ -25,7 +25,7 @@ website, built as an interactive 3D experience instead of a normal flat 2D site.
 - Provide a lighter fallback for weak phones. Cap pixel ratio at 2.
 
 ## Brand
-- Mood: sunset and golden hour. Warm orange is the lead colour.
+- Mood: a calm, chilled garden picnic at golden hour. Sunset gold is the dominant colour, flower colours (rose, pink, poppy, lavender) are the accents, and soft garden green is for the ground. See docs/design.md.
 - Colours, fonts and spacing live in src/styles/tokens.css so they can be changed in
   one place. Never hardcode a colour or font in a component.
 - All wording and event data live in src/content/, never inside components.
@@ -37,6 +37,11 @@ website, built as an interactive 3D experience instead of a normal flat 2D site.
 - Do not copy its branding, copy, illustrations or exact scene design.
 - Working idea: you arrive at an outdoor cinema as the sky turns golden, the screen
   lights up, then you choose your night and get your ticket link.
+- The Gate chapter is built from two photographs: the gate, `public/images/gate-scene.png`, and
+  the picnic ground behind its doors, `public/images/interior-scene.png`, standing in the same
+  scene. Everything the visitor sees there comes from those images (no placeholder shapes or
+  modelled geometry); the headline, brand text and plaques ("Come In", "Walk In") are drawn live. Later chapters may use
+  placeholder 3D objects until their art is given.
 
 ## Stack
 - Next.js (App Router) + TypeScript
@@ -56,16 +61,27 @@ one job. Before writing code, decide where it belongs using the map below.
 - `src/components/chapters/` : one file per story chapter (for example `GateChapter.tsx`,
   `ArrivalChapter.tsx`, `ScreenChapter.tsx`, `TicketsChapter.tsx`). A chapter combines
   scene pieces, a text card and its scroll range. Chapters hold no raw animation maths.
-- `src/components/scene/` : 3D objects only, one object per file (`Screen.tsx`,
-  `Sky.tsx`, `Ground.tsx`, `StringLights.tsx`). No page text and no scroll logic.
+- `src/components/scene/` : 3D objects only, one object per file (`CinemaScreen.tsx`,
+  `Sky.tsx`, `Ground.tsx`). The gate photograph is drawn by `GateStage.tsx` (its own layer
+  and camera) and its layers (`GroundsPlate`, `GateBackdrop`, `GateDoorLayer`).
+  No page text and no scroll logic.
+  Moving objects get their motion as a prop built in `animations/` (see docs/architecture.md).
 - `src/components/ui/` : flat 2D interface pieces (`Header.tsx`, `TicketButton.tsx`,
-  `ScrollCue.tsx`, `TextCard.tsx`, `SoundToggle.tsx`). Reusable and content-free.
+  `ScrollCue.tsx`, `TextCard.tsx`, `QuietButton.tsx`, `PlaqueButton.tsx`, `SceneHeadline.tsx`,
+  `ImageFrame.tsx` and `ImageAnchor.tsx` for placing things on spots in a fitted picture,
+  `BackdropImage.tsx`, `BrandReveal.tsx`). Reusable and content-free.
 - `src/animations/` : all scroll and motion logic. One file per chapter timeline
-  (`gateTimeline.ts`) plus shared helpers (`scrollEngine.ts`, `easing.ts`).
-- `src/hooks/` : custom React hooks (`useScrollProgress.ts`, `useReducedMotion.ts`).
+  (`gateTimeline.ts`) plus shared helpers (`scrollEngine.ts`, `easing.ts`). Shader motion
+  lives here too (`gateWind.ts` and its GLSL in `windShaderChunk.ts`).
+- `src/hooks/` : custom React hooks (`useScrollProgress.ts`, `useReducedMotion.ts`,
+  `useViewportSize.ts`, `useWebGLSupport.ts`, `usePageVisible.ts`, `useScrollLock.ts`,
+  `useGateSequence.ts` for the gate's steps).
 - `src/content/` : all words and data, separate from code (`copy.ts`, `events.ts`,
-  `links.ts` for the ticket link).
-- `src/lib/` : small pure helpers (`device.ts`, `performance.ts`).
+  `links.ts` for the ticket link, `gateScene.ts` for the gate image and everything measured
+  from it, `gateSequence.ts` for every gate timing, `gateWind.ts` for the wind regions, numbers
+  and mask debug flag).
+- `src/lib/` : small pure helpers (`device.ts`, `webgl.ts`, `imageFit.ts`, `imageGeometry.ts`,
+  `shaderColour.ts`, `gateCameraPath.ts`).
 - `src/types/` : shared TypeScript types.
 - `src/styles/` : `tokens.css` (colours, fonts, spacing) and `globals.css`.
 - `public/` : assets, split into `models/`, `textures/`, `images/`, `fonts/`, `audio/`.
@@ -95,6 +111,15 @@ one job. Before writing code, decide where it belongs using the map below.
 - `npm run dev` : start locally
 - `npm run build` : production build
 - `npm run lint` : check code
+
+## Keeping docs up to date
+- After any change that affects structure, stack, design or decisions, update this
+  file and the matching file in docs/ before finishing the task.
+- Tick off finished items in docs/roadmap.md.
+- Record placement decisions in the Decisions section of docs/architecture.md, with the date.
+- If a new folder, file type or rule is introduced, add it to the folder map above.
+- At the end of every task, say which docs were updated, or say none needed updating.
+- Never leave code and docs disagreeing.
 
 ## Read first
 Before a big task, read: docs/architecture.md, docs/design.md, docs/animations.md,
