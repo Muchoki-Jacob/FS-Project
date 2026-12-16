@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 type TextCardProps = {
   heading?: string;
-  body: string;
+  body?: string;
   visible: boolean;
   /** Optional action under the text, e.g. a button. */
   children?: ReactNode;
@@ -18,7 +18,7 @@ export function TextCard({ heading, body, visible, children }: TextCardProps) {
       }`}
     >
       {heading && <h2 className="font-display text-2xl text-sky-gold">{heading}</h2>}
-      <p className={`font-body text-lg text-cream ${heading ? "mt-2" : ""}`}>{body}</p>
+      {body && <p className={`font-body text-lg text-cream ${heading ? "mt-2" : ""}`}>{body}</p>}
       {children && <div className="mt-6">{children}</div>}
     </div>
   );

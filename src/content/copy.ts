@@ -13,20 +13,20 @@ export const copy = {
     label: "Scroll to continue",
   },
   gate: {
-    headline: "The popcorn is already popping.",
-    imageAlt: "Wooden garden doors in a flowering fence at sunset, with warm light glowing between them.",
-    actionLabel: "Come In",
+    headline: "The magic is already inside.",
+    imageAlt: "A round wooden gate, closed, in an old stone garden wall at golden hour, with light glowing through its seam.",
+    actionLabel: "Karibu ndani",
     skipLabel: "Skip",
     brandTitle: "FILM SUNSET",
     brandTagline: "Unforgettable outdoor movie experience",
     walkInLabel: "Walk In",
-    groundsAlt: "A picnic lawn at sunset with blankets and cushions facing a big outdoor cinema screen.",
+    gardenAlt: "The round gate swung open onto a sunny garden lawn, with tents, bunting and a signpost to cinema, food, games, vendors and art.",
   },
-  arrival: {
-    body: "Golden hour. Find a spot on the grass and let the sky do the rest.",
-  },
-  screen: {
-    heading: "Then the screen lights up",
-    body: "One big screen, an open sky, and a film worth staying out for.",
+  walkIn: {
+    label: "Walking in through the gate to the garden at sunset",
+    skipLabel: "Skip",
+    /** At the glowing arch, where the walk stops. */
+    welcome: "Karibu ndani",
+    continueLabel: "Continue",
   },
 } as const;

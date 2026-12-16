@@ -1,26 +1,18 @@
 // Home page: lists the chapters in story order, plus the pieces that stay on screen throughout.
 import { copy } from "@/content/copy";
-import { links } from "@/content/links";
-import { SceneCanvasLoader } from "@/components/scene/SceneCanvasLoader";
+import { brandLogo } from "@/content/brand";
 import { Header } from "@/components/ui/Header";
 import { GateChapter } from "@/components/chapters/GateChapter";
-import { ArrivalChapter } from "@/components/chapters/ArrivalChapter";
-import { ScreenChapter } from "@/components/chapters/ScreenChapter";
+import { WalkInChapter } from "@/components/chapters/WalkInChapter";
 import { JourneyScrollCue } from "@/components/chapters/JourneyScrollCue";
 
 export default function Home() {
   return (
     <>
-      <SceneCanvasLoader />
-      <Header
-        brandName={copy.brandName}
-        ticketLabel={copy.header.ticketLabel}
-        ticketHref={links.tickets}
-      />
+      <Header logoSrc={brandLogo.src} logoWidth={brandLogo.width} logoHeight={brandLogo.height} logoAlt={copy.brandName} />
       <main>
         <GateChapter />
-        <ArrivalChapter />
-        <ScreenChapter />
+        <WalkInChapter />
       </main>
       <JourneyScrollCue />
     </>

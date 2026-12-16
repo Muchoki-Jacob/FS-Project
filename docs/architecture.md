@@ -25,21 +25,26 @@ Code is split by job. A file belongs to exactly one layer.
 ## Folder map
 - `src/app/`: layout.tsx, page.tsx, and one folder per extra page.
 - `src/components/chapters/`: one file per chapter.
-- `src/components/scene/`: one 3D object per file. The gate is GateStage, GateLayers, GateCamera,
-  GroundsPlate, GateBackdrop and GateDoorLayer.
+- `src/components/scene/`: one 3D object per file. The landing gate is GateStage (one CSS 3D stage,
+  moved as the camera) and its layers GardenView, GateDoor and GateWall. `WalkInStage` is the walk-in's stage over the landing
+  (the dusk over the lawn, the tents picture, the vignette).
 - `src/components/ui/`: Header, TicketButton, ScrollCue, TextCard, QuietButton, PlaqueButton,
-  SceneHeadline, ImageFrame, ImageAnchor, BackdropImage, BrandReveal (SoundToggle to come).
+  SceneHeadline, CoverFrame, ImageAnchor, BackdropImage, BrandReveal, ActionButton (SoundToggle to come).
 - `src/animations/`: one timeline per chapter, plus scrollEngine and easing. The gate also has
-  gateWind (wind driver) and windShaderChunk (the wind GLSL).
+  gardenSway (the swaying foliage seen through the doorway). The walk-in: walkInFrame, walkInDraw, walkInPlayer, walkInComplete.
 - `src/hooks/`: useScrollProgress, useReducedMotion, useSectionProgress, useGateOpen,
-  useDeviceProfile, useViewportSize, useWebGLSupport, usePageVisible, useScrollLock, useEscapeKey,
-  useGateSequence.
-- `src/content/`: copy, events, links (the ticket link), gateScene (the gate image and everything
-  measured from it), gateWind (wind regions, still regions, wind numbers, mask debug flag).
-- `src/lib/`: device, WebGL check, image fit, image geometry, shader colours, scene tunnel, journey store.
+  useDeviceProfile, useWebGLSupport, usePageVisible, useScrollLock, useEscapeKey, useImagesReady,
+  useGateSequence, useGardenSway, useJourney, useWalkIn.
+- `src/content/`: copy, events, links (the ticket link), brand (the logo file), gateScene (the two landing pictures and
+  everything measured from them, including the sway regions), gateSequence (every gate timing), and for the walk-in
+  walkIn (WALK_IN_SECONDS, the tents picture's match, the door gap, the path and the dusk).
+- `src/lib/`: device, WebGL check, gateGeometry and doorLayout (the gate stage's CSS positions),
+  percentBox, gateParts (finds the stage's moving parts), the journey store, walkInView and monotoneCurve.
 - `src/types/`: shared types.
 - `src/styles/`: tokens.css, globals.css.
-- `public/`: models, textures, images, fonts, audio.
+- `public/`: models, textures, images (the landing's two pictures in `images/landing/`), `tour/` (pictures delivered for the
+  walk; only 02-tents-dusk.jpg is used, as delivered), fonts, audio.
+- `assets/tour/`: pictures delivered for an earlier Tour (with people). Never served; not used.
 - `docs/`: these notes.
 
 ## Where new work goes
@@ -58,6 +63,11 @@ Code is split by job. A file belongs to exactly one layer.
 
 ## Decision log
 When a placement is unclear, decide it once and write it here with the date.
+
+Note: the entries dated 2026-12-03 and 2026-12-04 about the photographic gate (WebGL layers, Hud, gate camera
+and camera path, grounds picture, wind shader, image fit, crossfades without WebGL) describe the first landing.
+It was removed on 2026-12-12 and replaced by the landing described in the 2026-12-12 entries at the end; those
+older entries are kept as history only. The old version is in git at commit "checkpoint before new landing".
 - 2026-12-02: `components/chapters/DevScrollCheck.tsx` is temporary, not a story chapter. It wires
   scroll progress to the debug readout and scroll cue. Delete it in Phase 3 when real chapters arrive.
   (Done: deleted in Phase 3, along with `ui/ProgressReadout.tsx`.)
@@ -173,7 +183,8 @@ When a placement is unclear, decide it once and write it here with the date.
   colour is closer (RGB 182 105 46 against the gate's 198 142 42). The horizon must be about 62% down
   for the grounds to meet.
 - 2026-12-03 (revised the same day, see below): The gate sequence is: closed (headline, "Come In")
-  -> opening (doors open while the camera walks through the doorway) -> inside (brand text "FILM
+  -> opening (doors open while the camera walks through the doorway; since 2026-12-13 it stops in front of the
+  open gate) -> inside (brand text "FILM
   SUNSET" and its tagline fade in, then the "Walk In" plaque) -> walking (the camera walks on toward
   the big screen and the scene fades to the Arrival chapter) -> open (scrolling unlocks, scroll cue
   shows). Its state lives in
@@ -200,3 +211,196 @@ When a placement is unclear, decide it once and write it here with the date.
   the Arrival chapter. No golden or white light is used.
 - 2026-12-03: `scene/DoorwayLight.tsx` (golden light in the doorway while there was no interior
   picture) was removed; the grounds picture replaces it.
+- 2026-12-12: The landing was rebuilt from two final pictures of one scene,
+  `public/images/landing/gate-closed.png` and `public/images/landing/garden-open.png` (2880 x 1920 each).
+  The old gate (WebGL layers, wind shader, camera path, grounds picture, image fit helpers, old pictures and
+  wording) was deleted. The rule: one camera in one scene, never a crossfade, cut, flash or slide between the
+  pictures.
+- 2026-12-12: The two pictures are not framed alike. Matching the stone ring (correlation 0.96) shows that
+  garden-open is gate-closed scaled 1.36x about the door's centre (1432, 1052) and moved (+9, -98) px
+  (`gardenAlignment` in `content/gateScene.ts`). So garden-open alone cannot fill the closed view, and the
+  closed view could not look like gate-closed if its wall came from garden-open. The stage is therefore, from
+  the back: garden-open lined up behind the doorway (`GardenView`), the two door halves cut from gate-closed
+  (`GateDoor`), then gate-closed with the doorway cut out (`GateWall`). The wall, ring and sky come from
+  gate-closed; everything seen through the doorway comes from garden-open. The camera push ends exactly on
+  garden-open's framing (scale 1.36 and the same offset), so the end frame matches garden-open through the
+  doorway; the wall's stones are gate-closed's own, which differ slightly in texture.
+- 2026-12-12: The landing is plain DOM and CSS 3D, not WebGL: it needs no canvas, so it works without WebGL and
+  the closed state draws exactly the picture's pixels (checked against gate-closed.png: mean difference 0.8 of
+  255). The doorway is an ellipse (radii 444 x 457 px); the wall's hole is cut 0.8% larger and the doors 2%
+  larger, so no closed-door rim is left on the ring and no gap shows; the halves overlap 2 px at the seam.
+  Each door is its own small box (cheap to turn in 3D) holding the whole picture, offset so its pixels land
+  where the wall's do.
+- 2026-12-12: The stage's parts carry a `data-gate-part` attribute and the timeline finds them inside the gate
+  layer (`lib/gateParts.ts`). Passing objects of React refs to the stage trips the React Compiler lint
+  (`react-hooks/refs`), and a single layer ref keeps the scene components free of motion plumbing.
+- 2026-12-12: `ui/CoverFrame.tsx` replaces `ui/ImageFrame.tsx` and `lib/imageFit.ts`: it places a box of the
+  picture's shape that covers the screen, centred on a focus point (the doorway), in pure CSS (container
+  units and clamp), so there is no measuring in JavaScript and no first-paint jump. Text and buttons are
+  placed in it with `ImageAnchor` and sized in `cqw`.
+- 2026-12-12: While the landing covers the screen, the shared 3D canvas draws only on demand (`SceneCanvas`
+  reads `useGateOpen`), so the gate's animation keeps the frame time. It is drawn once on load, ready
+  underneath for the hand-over, and runs every frame again once the gate is open.
+- 2026-12-12: The "Karibu ndani" plaque could not be clicked with a real mouse or finger: the gate layer is
+  fixed with no z-index, so the Arrival chapter's sticky panel (later in the page) was painted above it and
+  took the click. (Keyboard and script `.click()` worked, which hid it.) The gate layer is now `z-10`, the
+  stage and every `ImageAnchor` take no clicks (`pointer-events: none`), and the plaque's anchor is raised
+  above the stage. A real-input browser test (mouse, touch tap, Enter, Space at four screen sizes, with and
+  without reduced motion) checks that the button is the element under the pointer and the camera starts.
+- 2026-12-12: The gate picture is placed from its top edge instead of being centred on the doorway
+  (`CoverFrame`'s `keepBottom`, `gateKeepBottomY` in `content/gateScene.ts`), so the sky above the headline
+  is never cropped while the plaque and doorstep always stay on screen. The headline is capped at 6.5vw so
+  it never crowds the logo or the ring on tall screens; the header and Skip keep clear of a phone's notch and
+  home bar (`viewport-fit=cover` with safe-area padding; zoom stays enabled).
+- 2026-12-12: The camera no longer ends on garden-open's framing: it goes on through the doorway until the
+  stone ring has passed every edge of the screen. The end depends on the screen's shape, so it is worked out
+  on the click (`lib/gateCamera.ts`, pure maths) and driven by one "travel" value (`animations/gateCamera.ts`),
+  which "Walk In" carries on. The garden is a deeper plane (`gardenDepth`), scaled a little against the
+  camera from the doorway's centre, for parallax. Its own ring sits just inside the wall's as the camera
+  passes, which reads as the depth of the arch.
+- 2026-12-12: The palms sway with a WebGL2 shader on two small canvases in the stage (`scene/PalmSway.tsx`),
+  not CSS: a CSS patch can only slide or skew a rectangle, while the brief asked for a bend about each
+  trunk's foot that grows with height and leaves no hole or seam. Each canvas covers only its pair of palms
+  and is see-through at its edge, so the rest of the landing stays plain DOM and the closed picture is
+  unchanged where nothing moves. The canvases sit on the wall layer, so they move with the camera.
+- 2026-12-12: The door leaves painted inside garden-open's opening showed behind the swinging halves (two sets
+  of doors). On request, the page now shows prepared copies of garden-open (`scripts/prepare-garden.py`, a
+  one-off script run by hand; the original stays untouched): the left leaf's area is rebuilt by mirroring the
+  garden beside it, the right leaf's by that garden turned round (so the signpost is never copied), the leaves'
+  shadows on the garden are lifted, and the right seam takes its broad colour from the real garden, so no seam
+  or halo shows. The stage uses only the opening and its ring, enlarged 2x (`gardenDoorwayCopy` in
+  `content/gateScene.ts`, placed by `gardenCopyBox`); reduced motion fades to the whole cleaned picture. A new
+  top-level `scripts/` folder holds such asset preparation.
+- 2026-12-12: The doors show their thickness: each door half is a small 3D box (`transform-style:
+  preserve-3d`) holding its face and an edge strip at right angles along the seam (`doorThickness`). The
+  timeline fades face and edge (`${side}-leaf`), not the turning box, because fading it would flatten its 3D.
+- 2026-12-12: The palms now shift sideways only (a shear growing with height) instead of turning about the
+  trunk's foot; the turn and a diagonal ripple read as circling.
+- 2026-12-12: The stage and the garden are `will-change: transform` only while the camera moves (set and cleared
+  by the timeline): kept on, the browser enlarged a small drawing of the garden, which made it blurry.
+- 2026-12-12: The header shows the Film Sunset logo top left (`public/images/brand/film-sunset-logo-clear.png`, the supplied logo with its white
+  background made transparent and the margin trimmed; its
+  file and size are content, `content/brand.ts`) instead of the brand name in text. The Tickets button is left
+  out of the header for now, on request, against the "always visible" rule; `ui/TicketButton.tsx`,
+  `copy.header.ticketLabel` and `content/links.ts` are kept so it can return with one line in `app/page.tsx`.
+- 2026-12-13: garden-open.png was replaced on request by a sharper 3072 x 2048 version with no doors painted in
+  its opening. It is served as it is, so the prepared copies, their WebP files and `scripts/prepare-garden.py`
+  (and the `scripts/` folder) were removed, with `PreparedCopy` and `gardenCopyBox`. The new picture is not an
+  exact 2x of the old one (that was 2880 x 1920, and the framing differs slightly), so its alignment was
+  measured again by matching the stone ring (`gardenAlignment`: 1.4744x about the doorway's centre, moved
+  125.5 px right and 39.5 px up) and checked on screen; the garden sway regions were measured again on it. The
+  palms are measured on gate-closed, which did not change.
+- 2026-12-13: On request the camera no longer goes through the doorway after "Karibu ndani": it stops a few steps
+  back, with the open gate framed by its wall. `lib/gateCamera.ts` works out the stop (`standBackEnd`) from
+  `GATE_END_SCALE` in `content/gateSequence.ts` and the ring's outer box (`stoneRing` in `content/gateScene.ts`);
+  Walk In then carries on through the doorway (`throughDoorwayScale`). So that the open doors are seen at the
+  stop, they now turn to 80 degrees and no longer fade out (before: 95 degrees, then faded); this changes the
+  door swing, which the request otherwise asked to keep, because the request also asked for the open doors on
+  either side of the opening. On a narrow phone the whole ring only fits by pulling back past the picture's
+  edges; the layer behind shows the picture's own sky and lawn edge colours (`--gate-surround`) and the
+  picture's top and bottom edges fade into them. The palms are on screen at the stop, so they now sway in every
+  gate phase.
+- 2026-12-13: On request the beam of light painted along the closed doors' seam was too bright. It is softened
+  live, not in the picture: each door half's face carries a strip along its seam edge, a gradient from the
+  door's wood colour (`--color-door-wood`) to transparent, 36 gate-closed pixels wide at 60% opacity
+  (`seamGlow` in `content/gateScene.ts`, laid out by `lib/doorLayout.ts`). It turns with the door. The gradient
+  is a Tailwind class, not a script-built style, because Tailwind only emits a colour token it finds in a class.
+  The door swing was also slowed on request, from 1.1 s to 1.6 s.
+- 2026-12-13: On request the doors are never fully shut. At rest each half stands `doorsAjarDegrees` (20) open,
+  set by `setDoorsAjar` in `animations/gateTimeline.ts` when the gate mounts (`hooks/useGateSequence.ts`), so a
+  thin gap shows the garden behind; the swing to open starts from there. It is a still pose, so reduced motion
+  keeps it too. 14 degrees was tried first, but the gap was too thin to see anything inside.
+
+- 2026-12-13: On request, every scene, 3D walk, animation and video follows the style pictures in
+  `docs/style-references/`: storybook animation that looks almost real, never cartoon or toy-like shapes (see
+  docs/design.md, Style references). They live in `docs/`, not `public/`, because they are reference only and
+  must never be served. This replaces the Tour spec's "stylized and low-poly" look.
+
+- 2026-12-13: On request the first Tour (modelled, cartoon-like tents, trees and stalls) was discarded with all
+  its code and unused assets, and rebuilt from the user's own pictures. Each picture is a 2.5D place: a grid
+  pushed back along the picture's camera rays by a 16-bit depth map (Depth Anything V2), so it looks exactly
+  like the picture from where it was taken and moving the camera gives real parallax. Plain 3D models were
+  ruled out by the request. The garden is garden-open itself, placed from the landing's on-screen picture
+  at "Walk In", so the first frame of the Tour is the landing's last.
+- 2026-12-13: The pictures are prepared by a build script (`scripts/tour-pictures/`, `npm run tour:pictures`),
+  not in the browser: people are found (DETR panoptic, plus boxes measured by hand where it misses) and filled
+  in with LaMa; the tents are mirrored so the sun is on the right; depth maps are made and their outlines
+  snapped to clean steps; the depth is fitted to metres from two ground patches; the lights are found. The
+  originals (with people) live in `assets/tour/`, outside `public/`, so they are never served. Models
+  download once into `node_modules/.cache`.
+- 2026-12-13: No cut, fade or dissolve between places. Each place's far part opens from the horizon toward the
+  camera (its cut) onto the next place, which is drawn behind it (no depth test; drawn far place first).
+  Until the walk reaches a place, that place is carried with the camera exactly as it will be seen on arrival
+  (`animations/tourPlacement.ts`), because a depth picture seen from behind its own camera shows its edges
+  and stretches. Inside each place the camera moves only a few metres for the same reason. Where depth jumps,
+  the stretched strip shows the colour from behind the edge, chosen per pixel by comparing its own depth.
+- 2026-12-13: The garden picture's rim stays at the wall's distance (so it stays on the wall's opening as the
+  camera walks in) while everything inside the doorway is kept at least 14 m away (`openingNearMetres`), so
+  the signpost and the near lawn do not smear. Seen from the gate, distance does not change how it looks.
+- 2026-12-13: The Tour's light is one value (the walk) blended through `TOUR_LIGHT_KEYFRAMES`, its colours all
+  tokens. Each picture is graded relative to its own light (`nativeLightAt`). Continue at the pause goes to
+  the ticket link (`links.tickets`). Without WebGL, or with reduced motion, the Tour is four still pictures
+  changed with a fade.
+- 2026-12-13: Known limits: the tents picture shows tents on one side only, so the walk passes them on one
+  side; the cinema grounds were full of people, and the filled-in areas are softer than the rest.
+
+- 2026-12-14: On request ("Phase 1 of the Tour") the picture-based Tour (2.5D places with depth maps, its build
+  script and prepared pictures, StillStops) was deleted and replaced by a real-time 3D garden in React Three
+  Fiber, built to look almost real: drawn canvas textures for cloth, wood, bark, stone and leaves, wind in the
+  vertex shaders, soft PCF shadows, and a post-processing pass of our own (three/addons EffectComposer, no new
+  dependency) for bloom, far depth of field, sun shafts, ACES tone mapping, a painterly grade, vignette and grain.
+  Only phase one is built: "Walk In" to the mouth of the lantern walk. The landing gate is unchanged.
+- 2026-12-14: The hand-over: the Tour's first frame is garden-open itself, drawn by the final post pass over the
+  3D garden, masked to the doorway and grown as the camera walks in. The 3D layout (signpost, path, tents, big
+  tree) was measured from the photo so the two line up. The photo grows as if it stood 13 m away (the signpost
+  and stones the eye follows) and fades out between 0.3 and 3 m walked; the camera keeps the gate's exact tilt
+  until then, so the two only grow together and never slide apart. The CSS gate wall follows the 3D camera and
+  is promoted to its own layer while touring (`will-change: transform`), which doubled the frame rate there.
+- 2026-12-14: One value from 0 to 1 drives the walk: camera (`TOUR_CAMERA_KEYS`), sun (`SUN_KEYS`, right to left
+  and sinking), light (`TOUR_LIGHT_KEYS`) and lights switching on in turn. Scrolling sets the goal both ways; left
+  alone it walks on by itself; Skip glides to the end. Reduced motion (or no WebGL): one still of the end frame
+  (`public/images/tour/phase-one-end.jpg`, rendered from the scene) with a simple fade.
+- 2026-12-14: The world is built and its shaders compiled while the visitor is at the open gate (the "inside"
+  step), not at "Walk In", because compiling during the walk froze it for seconds on weak GPUs. The still parts
+  of the tents and signpost are merged into one mesh per material (`lib/tourStaticBatch.ts`), which cut draw calls
+  from about 1,500 to under 300. Phones get fewer grass blades, no shadows, no MSAA and fewer shaft steps, and the
+  drawing resolution steps down when frames run slow (`animations/tourResolution.ts`).
+- 2026-12-14: Known limits: the photo hand-over is a short blend while walking through the doorway, so the eye
+  can catch a soft double image at its middle; on a weak laptop GPU (Intel HD 520) the desktop walk runs at about
+  19-33 fps, phone size 35-60 fps. The end has no next action yet (the Tickets button is paused).
+
+- 2026-12-15: On request the 3D garden Tour was deleted (all of `scene/tour/`, the tour animations, lib helpers,
+  content, the 3D canvas and `sceneTunnel`, its tokens, pictures and texture script) and replaced by one short
+  handheld move made from five still pictures (`public/tour/`): a dolly into each and a turn onto the next, 7 s in
+  all (`DOLLY_SECONDS`, `TURN_SECONDS` in `content/tourMove.ts`), one progress value p driving it. It plays by
+  itself at "Walk In"; any scroll, swipe, key or mouse drag takes over and scrubs it both ways; Skip glides to the
+  end. It is drawn with CSS transforms on `next/image` pictures (unoptimised, so served as delivered), an SVG blur
+  during turns, and soft-light colour layers for the light. React Three Fiber stays installed but unused.
+- 2026-12-15: Choices made where the request left room: each picture is drawn with object-fit: cover, placed so its
+  push point is as near the centre as covering allows (`lib/coverFocus.ts`), so on narrow phones the camera still
+  walks toward the right thing; the zoom keeps that point still on screen. The outgoing picture's extra push in a
+  turn eases out (carrying the dolly's speed) while the sideways turn eases in and out, so the walk never stops.
+  The light blends two soft-light layers (golden fading out, dusk fading in) rather than one mixed colour. With
+  reduced motion the stage shows the end frame, still, fading in over the gate. "Karibu ndani" and Continue sit
+  on the existing text card. The landing's last frame (garden-open) gives way to 01-gate on the same frame.
+- 2026-12-16: On request the five-picture Tour was deleted (TourChapter, TourStage, tourCamera, tourStage,
+  tourPlayer, tourComplete, useTourMove, tourMove, types/tour.ts, lib/coverFocus.ts, its tokens and pictures) and
+  replaced by the walk-in: one 6 s take from `01-gate-cutout.webp` over `02-tents-dusk.jpg`, reproducing the
+  approved prototype `public/tour/prototype-reference.html`. Placement: WalkInChapter (chapter), WalkInStage
+  (scene), walkInFrame / walkInPlayer / walkInComplete (animations), useWalkIn (hook), walkIn.ts (content). The
+  journey step is now `walkIn`. Choices: the warm, dusk and vignette layers sit over both pictures as the request
+  states (in the prototype their stacking left them under the pictures); the smoothing is per frame as in the
+  prototype; the walk-in section is 5 screens tall (the prototype's 500vh); a Skip button and reduced-motion end
+  frame are kept from the clarity rules; "Karibu ndani" and Continue use the existing text card and ActionButton.
+- 2026-12-16 (later): On request ("one continuous video from the gate, in the same grounds, no transition") the
+  walk-in no longer switches to the gate cutout: clicking "Walk In" swapped the landing's view for a different gate
+  picture with a tent behind it, which read as a cut. Now the landing's own layer is the camera: the walk passes
+  through the gap between the open doors (measured on screen: garden-open x 1088 to 2031), hides the wall and doors
+  only once they are out of frame, turns across garden-open's lawn and walks to its blurred tents, where tents-dusk,
+  matched onto those tents, comes sharp under the moving camera. Choices: the path is four keyed views joined by a
+  monotone cubic (`lib/monotoneCurve.ts`) so it never zooms back out or stops between keys; the dusk layers are
+  plain see-through colour (blend modes cannot reach the landing from another fixed layer); the stage
+  (`WalkInStage`) stays a scene file and only draws over the landing; the landing layer is found by
+  `data-gate-part="layer"`. With still pictures, the tents' arrival is a short, position-matched focus-in while the
+  camera moves; a true one-shot would need a video or a matching set of frames. The gate cutout and the prototype
+  stay in `public/tour/`, unused.

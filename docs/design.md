@@ -25,9 +25,9 @@ placeholder values later without touching any component.
 - Neutrals and dusk: `--color-cream`, `--color-ink`, `--color-dusk`, `--color-night`
 - Materials: `--color-wood` (warm timber for placeholder objects)
 - Gate text: `--color-cocoa` (the dark warm brown headline) with the `--text-shadow-glow`
-  cream halo; the "Come In" plaque uses `--color-plaque-light`, `--color-plaque`,
-  `--color-plaque-deep` and `--color-plaque-rim`, with cut corners set by `--plaque-corner`
-- Debug only: `--color-debug-moving` and `--color-debug-still` (the wind mask view)
+  cream halo; the "Karibu ndani" and "Walk In" plaques use `--color-plaque-light`,
+  `--color-plaque`, `--color-plaque-deep` and `--color-plaque-rim`, with cut corners set by
+  `--plaque-corner`
 - Tickets only: `--color-ticket`, a bold colour no other element may use
 - Never hardcode a colour inside a component.
 
@@ -47,34 +47,65 @@ placeholder values later without touching any component.
 
 ## UI objects
 - One signature interactive object reused for main actions, so the interface feels like
-  part of the world. At the gate this is a brass plaque ("Come In"): gold gradient, thin
+  part of the world. At the gate this is a brass plaque ("Karibu ndani"): gold gradient, thin
   darker rim, cut corners and small-caps serif lettering, centred over the lower doors.
 - Scene headline: warm italic serif in dark brown with a soft cream glow, written into
   the sky above the doors.
 - Text card: a soft translucent panel that keeps copy readable over moving scenes.
-- Header: small logo and a permanent Tickets button.
+- Header: the Film Sunset logo (`public/images/brand/film-sunset-logo-clear.png`, a sun over a crowd above a
+  film strip, with a transparent background) top left, on its own with no card. The permanent Tickets
+  button is hidden for now.
 - Scroll cue: a quiet animated hint that appears when scrolling is needed.
 
 ## Layout
 - Centred and calm. One message on screen at a time.
 - The 3D scene provides the empty space, so text can float in one clear area.
 
+## Style references (on request, 2026-12-13)
+Every scene, 3D walk, animation and video follows these pictures in `docs/style-references/`. They are for
+looking at only: never shipped, copied or traced (some show characters and art that belong to others).
+- Sunset sky: `sunset-sky-rooftop.png`. Peach to rose to soft lilac, small warm clouds, a low glowing sun.
+- Lake and valley mood: `swans-lake-valley.png`. Calm dark water with gold reflections, soft hills, willows,
+  blossom and backlit haze.
+- Flowers and garden details: `duck-pink-bag-street.png`, `goose-headscarf-flowers.png`. Cozy and stylish,
+  with daisies, pink blooms in pots, climbing roses, cobbles, little signs and awnings.
+- Stone and moss: the mossy stone wall of the landing's gate (`public/images/landing/`). Weathered stone,
+  moss and climbing flowers.
+- Light: `duckling-daisy-outfit.png`, `chickens-pool.png`. Soft pastels and warm, gentle light.
+- Feel: storybook animation that looks almost real, with soft natural light, real-looking surfaces and
+  gentle detail. Never cartoon or toy-like shapes: no blobby trees, block tents, or plain boxes and
+  balls standing in for real things.
+
 ## Imagery
-- Stylised 3D garden world with a warm painted look: trees, flowers and soft green grounds.
-- The gate is one photograph, `public/images/gate-scene.png`, shown full-screen exactly as it
-  looks: two wooden doors with film reel emblems, slightly ajar with golden light between
-  them, palms on both sides, string lights, a flowering fence, tall golden grass and a stone
-  path at sunset. The picture carries no text; the headline and button are drawn live.
-  Nothing there is modelled geometry. The doors stay centred and fully visible on every
-  screen; tall phones crop to the centre.
-- Its only life is a gentle wind in the palms, grass and flowers. Behind the doors stands the
-  picnic ground, `public/images/interior-scene.png` (blankets and cushions on a lawn facing the
-  big screen at sunset). It is revealed in place as the doors open, and the visitor travels into it.
+- A 3D garden world with a storybook look that is almost real (see Style references): trees, flowers and soft green grounds.
+- The landing is two final pictures of one scene, used as delivered (never redrawn, recoloured or
+  regenerated): `public/images/landing/gate-closed.png`, a round wooden gate with
+  a sunburst pattern and brass rings, closed, in an old stone garden wall with flowers, palms and
+  trees at golden hour, light glowing through the seam (softened on screen to a warm gold, on
+  request); and `public/images/landing/garden-open.png`,
+  the same gate from closer in, open onto a sunny lawn (no doors painted in its opening; the sharper
+  3072 x 2048 version since 2026-12-13), tents, bunting and a
+  signpost (Cinema, Food, Games, Vendors, Art). The pictures carry no live text; the headline
+  ("The magic is already inside.") and buttons are drawn live. The gate stays centred on every
+  screen; narrow phones crop the wall at the sides.
+- At rest the doors stand slightly ajar (20 degrees), so a thin gap shows the garden's light and a glimpse
+  of what is inside.
+- Its life: the palms above the wall sway softly left and right in the wind from the first moment; the camera
+  glides toward the gate as the doors swing open and stops a few steps back, the open gate framed
+  by its wall and ring with the doors swung in on either side (`GATE_END_SCALE`); then a gentle sway
+  in the distant trees and bunting. "Walk In" carries the camera on through the doorway. The wall, the ring, the signpost and the
+  front grass never move.
+- Breathing space: the picture is placed from its top edge, so there is sky above the headline
+  (about 15% of the screen's height on desktop, 11 to 13% on tablets and phones) and clear sky
+  between the headline and the top of the ring.
 - Inside, the brand appears as live text: "FILM SUNSET" in large cream capitals with the line
   "Unforgettable outdoor movie experience" beneath, in the display serif, lifted off the photo by
   `--text-shadow-lift` (a dark lift plus a warm glow) and a soft dark pool behind the text.
-  The "Walk In" plaque below it matches "Come In".
-- Later chapters may use placeholder 3D objects until their own art arrives.
+  The "Walk In" plaque below it matches "Karibu ndani".
+- The walk-in (2026-12-16) stays in the landing's own picture (garden-open) and ends in `02-tents-dusk.jpg`, the
+  same tents seen close up, laid onto garden-open's blurred tents so they simply come sharp. Pictures are served as
+  delivered. Dusk is laid on screen only: a see-through tint (`--color-walk-in-dusk-from/-to`), a darkening
+  (`--color-walk-in-dim`) and a vignette (`--color-walk-in-vignette`). The sun setting itself is to come.
 - Real photos or footage of Film Sunset nights appear inside the world, for example
   on the cinema screen.
 - A light film-grain overlay and soft vignette tie 3D and UI together.

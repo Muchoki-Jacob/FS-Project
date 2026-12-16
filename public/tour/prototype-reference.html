@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reference</title>
+<meta name="claude:search" content="A simple scroll or play-driven walk-in made from three still pictures: a gate opening onto a garden by day, a row of tents at sunset, and a lantern-lit tunnel entrance. The camera pushes through the gate as day turns to dusk, glides along the tents and pushes into the tunnel, then stops.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+html,body{margin:0;background:#0b0907;color:#f6e7c8;font-family:Georgia,serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#track{height:500vh}
+#stage{position:sticky;top:0;height:100vh;overflow:hidden;background:#0b0907}
+.layer{position:absolute;inset:0;will-change:transform,opacity;opacity:0}
+.layer img{width:100%;height:100%;object-fit:cover;display:block}
+#warm{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(rgba(255,190,100,.45),rgba(255,140,70,.3));mix-blend-mode:soft-light}
+#dusk{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(rgba(150,70,130,.55),rgba(255,140,90,.35));mix-blend-mode:soft-light}
+#L1{z-index:1}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 100%)}
+#end{position:absolute;left:0;right:0;bottom:12vh;text-align:center;opacity:0;transition:opacity .8s;pointer-events:none}
+#end h2{margin:0 0 14px;font-weight:400;font-size:clamp(28px,5vw,58px);text-shadow:0 3px 18px #000}
+#end span{display:inline-block;padding:12px 28px;border:1px solid #f6e7c8;border-radius:40px;background:rgba(0,0,0,.35);letter-spacing:.2em}
+#ui{position:fixed;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;z-index:5;font:13px system-ui,sans-serif}
+#ui button{background:rgba(0,0,0,.55);color:#f6e7c8;border:1px solid rgba(246,231,200,.5);border-radius:20px;padding:8px 16px;cursor:pointer;font:inherit}
+#bar{position:fixed;left:0;bottom:0;height:3px;background:#f0b24a;width:0;z-index:5}
+</style></head>
+<body>
+<div id="ui"><span>Film Sunset · simple walk-in</span><button id="play">▶ Play</button></div>
+<div id="bar"></div>
+<div id="track"><div id="stage">
+ <div class="layer" id="L0"><img src="01-gate-cutout.webp" alt="Open gate"></div>
+ <div class="layer" id="L1"><img src="02-tents-dusk.jpg" alt="Tents at sunset"></div>
+  <div id="warm"></div><div id="dusk"></div><div id="vig"></div>
+ <div id="end"><h2>Karibu ndani</h2><span>CONTINUE</span></div>
+</div></div>
+<script>
+(function(){
+var T=6; // seconds
+var L=[0,1].map(function(i){return document.getElementById('L'+i)});
+var stage=document.getElementById('stage'),dusk=document.getElementById('dusk'),warm=document.getElementById('warm'),end=document.getElementById('end'),bar=document.getElementById('bar');
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function seg(p,a,b){return clamp((p-a)/(b-a),0,1)}
+function smooth(x){return x*x*(3-2*x)}
+function inOut(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2}
+function outQ(x){return 1-(1-x)*(1-x)}
+function place(l,W,H,s,ox,oy,dx){
+  var tx=-(ox-.5)*W*(s-1)+(dx||0), ty=-(oy-.5)*H*(s-1);
+  l.style.transform='translate3d('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px,0) scale('+s.toFixed(4)+')';
+}
+function render(p){
+  var W=stage.clientWidth,H=stage.clientHeight;
+  var q=smooth(p);                                   // gentle start and stop for the whole walk
+  // GATE: we walk through the doorway. Exponential zoom = constant walking speed.
+  var gq=seg(q,0,.5), G=Math.exp(Math.log(5.4)*gq);
+  L[0].style.transform='scale('+G.toFixed(4)+')';
+  L[0].style.display=gq>=1?'none':'block';
+  L[0].style.zIndex=3;L[0].style.opacity=1;
+  // GARDEN: one picture seen through the doorway; it grows slower than the wall (perspective), then we walk on toward the arch
+  var St=.85+1.05*Math.pow(q,.8);
+  var open_=smooth(gq);
+  var tx=.2*W*(1-open_), ty=0;
+  var after=Math.max(St-1,0)*smooth(seg(q,.3,.7));
+  tx-=(.86-.5)*W*after; ty-=(.58-.5)*H*after;
+  L[1].style.transform='translate3d('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px,0) scale('+St.toFixed(4)+')';
+  L[1].style.opacity=1;
+  // LIGHT: the sun sets the whole way. Golden at the start, dusk and sun gone at the arch.
+  var k=smooth(p);
+  L[1].firstElementChild.style.filter='brightness('+(1.3-.5*k)+') saturate('+(1.15-.1*k)+')';
+  L[0].firstElementChild.style.filter='brightness('+(1-.12*gq)+') saturate('+(1+.1*gq)+')';
+  warm.style.opacity=(1-k)*.9;
+  dusk.style.opacity=k*.9;
+  end.style.opacity=p>.96?1:0;
+  bar.style.width=(p*100)+'%';
+}
+function scrollP(){var m=document.documentElement.scrollHeight-innerHeight;return m>0?scrollY/m:0}
+var cur=0,target=0,playing=false;
+function loop(){cur+=(target-cur)*(playing?1:.12);if(Math.abs(target-cur)<.0003)cur=target;render(cur);requestAnimationFrame(loop)}
+addEventListener('scroll',function(){if(!playing)target=scrollP()},{passive:true});
+var btn=document.getElementById('play'),raf;
+function setScroll(p){var m=document.documentElement.scrollHeight-innerHeight;scrollTo(0,p*m)}
+btn.onclick=function(){
+  if(playing){playing=false;btn.textContent='▶ Play';cancelAnimationFrame(raf);return}
+  playing=true;btn.textContent='❚❚ Pause';
+  var p=scrollP();if(p>.98){p=0;setScroll(0)}
+  var last=performance.now();
+  (function step(now){
+    if(!playing)return;
+    p=Math.min(1,p+(now-last)/1000/T);last=now;target=p;setScroll(p);
+    if(p>=1){playing=false;btn.textContent='▶ Replay';return}
+    raf=requestAnimationFrame(step);
+  })(last);
+};
+target=cur=scrollP();loop();
+})();
+</script></body></html>

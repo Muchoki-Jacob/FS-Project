@@ -1,70 +1,73 @@
-// Gate chapter timeline: "Come In" (text out, doors open while the visitor walks slowly through the doorway into
-// the grounds) and "Walk In" (on toward the screen, then over to the Arrival chapter). Reduced motion only crossfades.
+// Landing gate timeline. "Karibu ndani": one camera move toward the gate as the doors swing open inwards, stopping a
+// few steps back from it. "Walk In" hands over to the walk-in, which takes over the screen; with reduced motion
+// the gate fades away instead.
 import { gsap } from "gsap";
-import { insideTimings, openingTimings, overrunGrace, reducedMotionCrossfade, walkFeel, walkInTimings } from "@/content/gateSequence";
-import type { GateMotion } from "@/types/gate";
-import { EASE, walkEase, walkPace } from "./easing";
+import {
+  doorShadeMax, doorsAjarDegrees, doorsOpenDegrees, gateAppearFade, insideTimings, openingTimings, overrunGrace, reducedMotionFade,
+} from "@/content/gateSequence";
+import { findGateParts } from "@/lib/gateParts";
+import type { DoorSide } from "@/types/gate";
+import { EASE, glide } from "./easing";
+import type { CameraRig } from "./gateCamera";
 
-/** How long the headline and plaque take to fade after "Come In". */
 export const TEXT_FADE_SECONDS = openingTimings.textFade;
 export const BRAND_FADE_SECONDS = insideTimings.brandFade;
 export const WALK_IN_BUTTON_DELAY_SECONDS = insideTimings.walkInDelay;
-export const CROSSFADE_SECONDS = reducedMotionCrossfade;
+export const REDUCED_MOTION_FADE_SECONDS = reducedMotionFade;
+export const GATE_APPEAR_SECONDS = gateAppearFade;
 
 const MS_PER_SECOND = 1000;
-const FULL_TURN = 2 * Math.PI;
-const WALK_EASE = walkEase(walkFeel.easeShare);
+/** Doors swing like heavy doors: they start slowly, then glide. */
+const DOOR_EASE = "power2.inOut";
 
 export type GateStep = {
-  /** Stop without completing, e.g. when the visitor skips or the page unmounts. */
+  /** Jump straight to the end of this step (Skip and Escape). */
+  finish: () => void;
+  /** Stop without completing, e.g. when the page unmounts. */
   cancel: () => void;
 };
 
-/** The closed gate: wind blowing, doors shut, camera at rest, nothing faded. */
-export function createGateMotion(): GateMotion {
-  return { windAmount: 1, doorSwingRadians: 0, cameraPush: 0, walk: 0, sway: 0, opacity: 1 };
-}
-
-// One walk: `key` goes 0 to 1 at a walker's pace, with a slight float that settles as the walk slows to a stop.
-function addWalk(timeline: gsap.core.Timeline, motion: GateMotion, key: "cameraPush" | "walk", duration: number): void {
-  const tween = gsap.to(motion, {
-    [key]: 1,
-    duration,
-    ease: WALK_EASE,
-    onUpdate: () => {
-      const pace = walkPace(walkFeel.easeShare, tween.progress());
-      motion.sway = walkFeel.swayHeight * pace * Math.sin((FULL_TURN * tween.time()) / walkFeel.swaySeconds);
-    },
-    onComplete: () => {
-      motion.sway = 0;
-    },
-  });
-  timeline.add(tween, 0);
-}
-
-function buildOpening(motion: GateMotion, doorsOpenRadians: number, reducedMotion: boolean): gsap.core.Timeline {
-  const timeline = gsap.timeline({ paused: true });
-  // Reduced motion: the page crossfades to a still picture of the grounds, and the 3D scene moves to the
-  // same place underneath it, unseen, ready for the next step.
-  if (reducedMotion) {
-    return timeline
-      .to(motion, { windAmount: 0, duration: reducedMotionCrossfade, ease: EASE.fade }, 0)
-      .set(motion, { doorSwingRadians: doorsOpenRadians, cameraPush: 1 }, reducedMotionCrossfade);
-  }
-  const t = openingTimings;
+// One door half: swings away on its outer edge from ajar to open, darkening, and stays open beside the opening.
+function addDoorSwing(timeline: gsap.core.Timeline, layer: HTMLElement, side: DoorSide): void {
+  const { doorsStart, doors } = openingTimings;
+  const door = findGateParts(layer, `${side}-door`);
+  const degrees = awayFromViewer(side, doorsOpenDegrees);
   timeline
-    .to(motion, { windAmount: 0, duration: t.textFade, ease: EASE.fade }, 0)
-    .to(motion, { doorSwingRadians: doorsOpenRadians, duration: t.doors, ease: EASE.ceremonial }, t.doorsStart);
-  addWalk(timeline, motion, "cameraPush", t.walk);
+    .to(door, { rotationY: degrees, duration: doors, ease: DOOR_EASE }, doorsStart)
+    .to(findGateParts(layer, `${side}-shade`), { opacity: doorShadeMax, duration: doors, ease: EASE.fade }, doorsStart);
+}
+
+// A left door turns positive about the vertical axis and a right door negative: both away from the viewer.
+const awayFromViewer = (side: DoorSide, degrees: number) => (side === "left" ? degrees : -degrees);
+
+/** The doors' resting pose: slightly ajar, so the garden glimmers through the gap. */
+export function setDoorsAjar(layer: HTMLElement): void {
+  for (const side of ["left", "right"] as const) {
+    gsap.set(findGateParts(layer, `${side}-door`), { rotationY: awayFromViewer(side, doorsAjarDegrees) });
+  }
+}
+
+const movingParts = (layer: HTMLElement) => [...findGateParts(layer, "camera"), ...findGateParts(layer, "garden")];
+
+function buildOpening(layer: HTMLElement, rig: CameraRig, calm: boolean): gsap.core.Timeline {
+  const timeline = gsap.timeline({ paused: true });
+  // Reduced motion: no push and no swing. The page fades to the garden picture; this step only waits for it.
+  if (calm) return timeline.to({}, { duration: reducedMotionFade });
+  // While moving, the stage and the garden are their own layers (smooth). Once the move ends they stop being
+  // moving layers, so the browser redraws them sharp at their new size instead of enlarging a small drawing.
+  const moving = movingParts(layer);
+  timeline
+    .set(moving, { willChange: "transform" }, 0)
+    .to(rig.state, { travel: 1, duration: openingTimings.push, ease: glide, onUpdate: rig.apply }, 0)
+    .set(moving, { willChange: "auto" });
+  addDoorSwing(timeline, layer, "left");
+  addDoorSwing(timeline, layer, "right");
   return timeline;
 }
 
-function buildWalkIn(motion: GateMotion, reducedMotion: boolean): gsap.core.Timeline {
-  const timeline = gsap.timeline({ paused: true });
-  if (reducedMotion) return timeline.to(motion, { opacity: 0, duration: reducedMotionCrossfade, ease: EASE.fade }, 0);
-  const t = walkInTimings;
-  addWalk(timeline, motion, "walk", t.walk);
-  return timeline.to(motion, { opacity: 0, duration: t.handover, ease: EASE.fade }, t.handoverStart);
+// Reduced motion only: the gate fades away over the walk-in's still end frame.
+function buildCalmWalkIn(layer: HTMLElement): gsap.core.Timeline {
+  return gsap.timeline({ paused: true }).to(layer, { opacity: 0, duration: reducedMotionFade, ease: EASE.fade });
 }
 
 // Plays a step, forcing it to its end if a slow device lets it overrun.
@@ -76,6 +79,7 @@ function play(timeline: gsap.core.Timeline, onComplete: () => void): GateStep {
   });
   timeline.play();
   return {
+    finish: () => timeline.progress(1),
     cancel: () => {
       window.clearTimeout(deadline);
       timeline.kill();
@@ -83,12 +87,15 @@ function play(timeline: gsap.core.Timeline, onComplete: () => void): GateStep {
   };
 }
 
-/** "Come In": plays on `motion` (which the 3D layers read every frame), then calls onComplete. */
-export function playGateOpening(motion: GateMotion, doorsOpenRadians: number, reducedMotion: boolean, onComplete: () => void): GateStep {
-  return play(buildOpening(motion, doorsOpenRadians, reducedMotion), onComplete);
+/**
+ * "Karibu ndani": moves the camera up to the gate as the doors swing open, stopping a few steps back, then calls
+ * onComplete. `layer` is the full-screen gate layer holding the stage.
+ */
+export function playGateOpening(layer: HTMLElement, rig: CameraRig, calm: boolean, onComplete: () => void): GateStep {
+  return play(buildOpening(layer, rig, calm), onComplete);
 }
 
-/** "Walk In": walks on toward the screen and fades the scene to the Arrival chapter, then calls onComplete. */
-export function playWalkIn(motion: GateMotion, reducedMotion: boolean, onComplete: () => void): GateStep {
-  return play(buildWalkIn(motion, reducedMotion), onComplete);
+/** "Walk In" with reduced motion: fades the gate away over the walk-in's end frame, then calls onComplete. */
+export function playCalmWalkIn(layer: HTMLElement, onComplete: () => void): GateStep {
+  return play(buildCalmWalkIn(layer), onComplete);
 }

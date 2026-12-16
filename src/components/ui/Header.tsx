@@ -1,18 +1,26 @@
-// Site header: brand name on the left and the always-visible Tickets button on the right.
-import { TicketButton } from "./TicketButton";
+// Site header: the Film Sunset logo on the left. (The Tickets button is left out for now; see docs/features.md.)
+import Image from "next/image";
 
 type HeaderProps = {
-  brandName: string;
-  ticketLabel: string;
-  ticketHref: string;
+  logoSrc: string;
+  logoWidth: number;
+  logoHeight: number;
+  /** The brand name, read out in place of the logo. */
+  logoAlt: string;
 };
 
-export function Header({ brandName, ticketLabel, ticketHref }: HeaderProps) {
+export function Header({ logoSrc, logoWidth, logoHeight, logoAlt }: HeaderProps) {
   return (
-    // z-20: above every chapter overlay (z-10), so Tickets is always reachable.
-    <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-4">
-      <span className="font-display text-xl text-cream">{brandName}</span>
-      <TicketButton href={ticketHref} label={ticketLabel} />
+    // z-20: above every chapter overlay (z-10), so the header always shows.
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center px-[max(1.5rem,env(safe-area-inset-left))] pb-4 pt-[max(1rem,env(safe-area-inset-top))]">
+      <Image
+        src={logoSrc}
+        alt={logoAlt}
+        width={logoWidth}
+        height={logoHeight}
+        preload
+        className="h-14 w-auto sm:h-20"
+      />
     </header>
   );
 }

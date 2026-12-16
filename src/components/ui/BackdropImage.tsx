@@ -1,4 +1,4 @@
-// A plain picture filling its parent: the stand-in while the 3D scene loads, and the scene itself without WebGL.
+// A plain picture stretched over its parent (a box of the picture's shape, e.g. CoverFrame) that fades in and out.
 import Image from "next/image";
 
 type BackdropImageProps = {
@@ -6,18 +6,19 @@ type BackdropImageProps = {
   alt: string;
   visible: boolean;
   fadeSeconds: number;
-  /** Crop to fill the parent (a full-screen picture) instead of stretching to it (an ImageFrame). */
+  /** Fill the parent by covering it (cropping) rather than stretching. */
   cover?: boolean;
 };
 
 export function BackdropImage({ src, alt, visible, fadeSeconds, cover = false }: BackdropImageProps) {
   return (
-    // Unoptimised, so these are exactly the pixels the 3D scene draws and the hand-over cannot be seen.
+    // Unoptimised, so these are exactly the pixels the animated scene draws.
     <Image
       src={src}
       alt={alt}
       fill
-      priority
+      sizes="100vw"
+      preload
       unoptimized
       className={`${cover ? "object-cover" : "object-fill"} transition-opacity ${visible ? "opacity-100" : "opacity-0"}`}
       style={{ transitionDuration: `${fadeSeconds}s` }}

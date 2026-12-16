@@ -1,119 +1,113 @@
-// The gate image and everything measured from it: where the doors, the live text and the button sit.
-// All positions are in source-image pixels (public/images/gate-scene.png is 1057 x 707).
-import type { DoorCutout, GroundsImage, ImageAnchor, ImagePoint, ImageRect } from "@/types/gate";
+// The landing gate's two pictures and everything measured from them, in source-image pixels.
+import type { Doorway, GardenAlignment, GateImage, ImageAnchor, ImageBox, PalmGroup, SwayRegion } from "@/types/gate";
 
-export const gateImage = {
-  src: "/images/gate-scene.png",
-  width: 1057,
-  height: 707,
-  /**
-   * The picture inside the grey screenshot frame and its rounded corners. Only this part is ever shown.
-   * Set it to the whole image (0, 0, 1057, 707) once an export without the frame replaces the file.
-   */
-  content: { x: 2, y: 15, width: 1048, height: 680 } satisfies ImageRect,
-} as const;
+/** The gate with its doors closed (2880 x 1920). The wall, ring and door halves on screen are cut from this picture. */
+export const gateClosedImage: GateImage = { src: "/images/landing/gate-closed.png", width: 2880, height: 1920 };
 
 /**
- * The picnic ground that stands directly behind the doors (public/images/interior-scene.png, 1536 x 1024).
- * It is part of the same scene: the doors open onto it and the camera travels into it.
+ * The same gate from closer in, doors swung open onto the garden and its signpost (3072 x 2048, served as it is:
+ * no recompression, no downscaling). It has no doors painted in its opening, so the swinging halves are the only
+ * doors. Every garden measurement is in this picture's pixels.
  */
-export const groundsImage: GroundsImage = {
-  src: "/images/interior-scene.png",
-  width: 1536,
-  height: 1024,
-  /** The horizon (the distant ridge meets the sky), measured on the picture: y 427 of 1024. */
-  horizonY: 427,
-  /** The column the stone path runs along (its far end and its bottom centre), which the visitor walks straight up. */
-  axisX: 785,
-};
+export const gardenOpenImage: GateImage = { src: "/images/landing/garden-open.png", width: 3072, height: 2048 };
 
 /**
- * The eye level: the horizon seen through the gap between the doors (the distant ridge), y 397 of 707 in
- * public/images/gate-scene.png. The camera stays on this one height for the whole gate sequence.
+ * How thick the doors are (gate-closed pixels): their edge shows as they swing open. Seen on the open doors in
+ * garden-open (about 32 px there, 1.47x larger).
  */
-export const gateHorizonY = 397;
+export const doorThickness = 22;
 
 /**
- * How the grounds picture is lined up behind the doors. The picture's horizon is always put on the eye
- * level; these two numbers tune the rest. Change them and look at the doorway to line the ground up.
+ * The doors' outer edge in gate-closed: a slightly tall ellipse, measured at the rim on the left, right, top and
+ * bottom. The seam is the middle of the glowing gap between the doors.
  */
-export const groundsAlignment = {
-  /**
-   * Moves the grounds up (negative) or down (positive), in gate-picture pixels as seen through the open
-   * doors. It also moves the horizon off the eye level, so use it only to line up a ground line.
-   */
-  offsetY: 0,
-  /**
-   * Size of the grounds as a multiple of the smallest size that covers everything the camera sees (1 = that
-   * smallest size). Never go below 1: gaps would show at the edges.
-   */
-  scale: 1,
-} as const;
+export const doorway: Doorway = { centre: [1432, 1052], radius: [444, 457], seamX: 1433 };
 
 /**
- * The grounds stand this many camera-distances behind the gate. Far enough that the camera ends well
- * past the open doors, near enough that the grounds visibly grow as the visitor passes through.
+ * Found by matching the stone ring in both pictures, then checked on screen: garden-open is gate-closed
+ * scaled 1.4744x about the door's centre and moved 125.5 px right and 39.5 px up.
  */
-export const groundsDepth = 2.5;
-/** The grounds are drawn this much larger than strictly needed, so their edges never show. */
-export const groundsMargin = 1.04;
-/**
- * Inside, the camera stops this share of the way from the gate to the grounds: well clear of the open
- * doors, while still showing most of the picnic picture.
- */
-export const insidePastGate = 0.06;
-/** The doors swing away from the visitor until nearly edge-on. */
-export const doorsOpenDegrees = 88;
-/** "Walk In" walks this share of the way from the inside spot to the grounds (more would enlarge the picture past its sharpness). */
-export const walkInShare = 0.33;
+export const gardenAlignment: GardenAlignment = { scale: 1.4744, offset: [125.5, -39.5] };
 
-/** The two doors, measured from the image. At rest they cover exactly the pixels they were cut from. */
-export const gateDoors: readonly DoorCutout[] = [
+/**
+ * The hole in the wall is cut this much larger than the doors (share of the radius), so no rim of the closed
+ * doors stays painted on the ring once they swing away. The door halves are cut larger still, so they always
+ * fill the hole; the wall hides their outer edge.
+ */
+export const holeMargin = 0.008;
+export const doorMargin = 0.02;
+/** The two door halves overlap by this much at the seam (gate-closed pixels), so no hairline shows between them. */
+export const seamOverlap = 2;
+
+/**
+ * The light painted along the doors' seam in gate-closed is near-white about 30 px either side of it. On request it
+ * is softened on screen (the picture is untouched): each door half lays the wood's colour over its seam edge,
+ * strongest at the seam (`strength`, 0 to 1) and gone `halfWidth` gate-closed pixels away, so a warm glow stays.
+ */
+export const seamGlow = { halfWidth: 36, strength: 0.6 } as const;
+
+/**
+ * The stone ring's outer edge in gate-closed, from the top of its arch to the foot of its two bases. The camera
+ * stops with all of it on screen.
+ */
+export const stoneRing: ImageBox = { x: 865, y: 482, width: 1136, height: 1066 };
+
+/** Where the screen is centred on a narrow or wide screen (gate-closed pixels): the doorway. */
+export const gateFocus = doorway.centre;
+
+/**
+ * The lowest row that must stay on screen (gate-closed pixels): just below the plaque and the doorstep. Above it the
+ * picture shows from its top edge, so the sky above the headline is never cropped.
+ */
+export const gateKeepBottomY = 1560;
+
+/** The headline, written into the sky above the stone ring. */
+export const gateHeadlineAnchor: ImageAnchor = { centre: [1432, 330], fontSize: 92 };
+
+/** The "Karibu ndani" plaque, on the lower half of the doors. */
+export const gatePlaqueAnchor: ImageAnchor = { centre: [1432, 1330], width: 560, height: 118, fontSize: 64 };
+
+/**
+ * Distant foliage and bunting seen through the doorway (garden-open pixels). Each is a soft oval that keeps clear
+ * of the signpost, the open doors, the stone ring and the near grass, so only these move.
+ */
+export const swayRegions: readonly SwayRegion[] = [
+  { name: "tall tree", centre: [1560, 740], radius: [110, 160], amplitude: 4, periodSeconds: 7.6 },
+  { name: "left trees", centre: [1340, 820], radius: [90, 80], amplitude: 3.5, periodSeconds: 8.8 },
+  { name: "bunting", centre: [1500, 930], radius: [120, 30], amplitude: 3, periodSeconds: 6.4 },
+];
+
+/**
+ * The four palms above the wall in gate-closed, measured on the picture: two on the left, two on the right. Each
+ * leans from the foot of its trunk; the fronds move most. The wall, the ring and the oaks stay still.
+ */
+export const palmGroups: readonly PalmGroup[] = [
   {
-    side: "left",
-    hingeX: 403,
-    outline: [
-      [403, 192],
-      [519, 174],
-      [519, 515],
-      [403, 509],
+    name: "left palms",
+    box: { x: 0, y: 60, width: 620, height: 640 },
+    palms: [
+      {
+        name: "left tall palm", base: [160, 685], topY: 170, maskCentre: [165, 400], maskRadius: [215, 330],
+        amplitudeDegrees: 2.6, periodSeconds: 6.8, phase: 0,
+      },
+      {
+        name: "left short palm", base: [380, 680], topY: 360, maskCentre: [385, 510], maskRadius: [140, 215],
+        amplitudeDegrees: 2.2, periodSeconds: 5.4, phase: 0.37,
+      },
     ],
   },
   {
-    side: "right",
-    hingeX: 647,
-    outline: [
-      [647, 190],
-      [647, 509],
-      [534, 515],
-      [534, 174],
+    name: "right palms",
+    box: { x: 2380, y: 170, width: 500, height: 530 },
+    palms: [
+      {
+        name: "right tall palm", base: [2680, 680], topY: 270, maskCentre: [2685, 460], maskRadius: [175, 270],
+        amplitudeDegrees: 2.8, periodSeconds: 7.6, phase: 0.62,
+      },
+      {
+        name: "right short palm", base: [2520, 680], topY: 480, maskCentre: [2520, 575], maskRadius: [120, 150],
+        amplitudeDegrees: 2, periodSeconds: 5.9, phase: 0.15,
+      },
     ],
   },
 ];
-
-/** The whole doorway (both doors and the gap between them): what shows the light beyond once they open. */
-export const doorwayOutline: readonly ImagePoint[] = [
-  [403, 192],
-  [519, 174],
-  [534, 174],
-  [647, 190],
-  [647, 509],
-  [534, 515],
-  [519, 515],
-  [403, 509],
-];
-
-/** The middle of the doorway: the screen stays centred here, and the camera pushes toward it. */
-export const doorwayCentre: ImagePoint = [525, 345];
-
-/**
- * The doors, their fence posts and the headline line above them, plus a margin. This box always stays
- * fully on screen: on very tall phones (or very wide, short windows) the image shrinks until it fits.
- */
-export const alwaysVisibleArea: ImageRect = { x: 370, y: 115, width: 310, height: 415 };
-
-/** The live headline, centred in the open sky between the string lights and the door tops. */
-export const gateHeadlineAnchor: ImageAnchor = { centre: [526, 150], fontSize: 34 };
-
-/** The live "Come In" plaque, centred over the lower part of the doors. */
-export const gatePlaqueAnchor: ImageAnchor = { centre: [526, 423], width: 249, height: 59, fontSize: 30 };

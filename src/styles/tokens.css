@@ -28,18 +28,32 @@
   /* The gate headline: a dark warm brown, read against the golden sky. */
   --color-cocoa: #712619;
 
-  /* The brass plaque on the gate's "Come In" button: light at the top, deeper at the bottom, darker rim. */
+  /* The brass plaque on the gate's buttons ("Karibu ndani", "Walk In"): light at the top, deeper at the bottom, darker rim. */
   --color-plaque-light: #edc47b;
   --color-plaque: #e7b86a;
   --color-plaque-deep: #cd9a51;
   --color-plaque-rim: #7f5422;
 
+  /* The gate doors' edge, seen as they swing open: lit wood catching the sunset, shading to the door's own wood. */
+  --color-door-edge-lit: #f0c27e;
+  --color-door-edge: #a8692f;
+  /* The doors' wood beside the seam (sampled): softens the bright light painted along it. */
+  --color-door-wood: #e8862c;
+
+  /* Gate-closed's top and bottom edge colours (sampled), around the picture when a phone's camera pulls back. */
+  --color-gate-sky-edge: #cec8c2;
+  --color-gate-lawn-edge: #9c962f;
+
+  /* The walk-in's dusk, laid over the lawn as the camera walks in: a see-through tint (top to bottom) and a
+     darkening, so the sunny garden settles into the evening of the tents picture. */
+  --color-walk-in-dusk-from: rgba(150, 70, 140, 0.35);
+  --color-walk-in-dusk-to: rgba(255, 140, 90, 0.2);
+  --color-walk-in-dim: rgb(30, 22, 40);
+  /* The walk-in's vignette, growing with the dusk. */
+  --color-walk-in-vignette: rgba(0, 0, 0, 0.5);
+
   /* Tickets button only. No other element may use it, so the ticket action always stands out. */
   --color-ticket: #0b6e99;
-
-  /* Wind mask debug view only (SHOW_WIND_MASK in src/content/gateWind.ts): moving areas and still areas. */
-  --color-debug-moving: #ff2a2a;
-  --color-debug-still: #2a6bff;
 
   /* Text and surfaces. */
   --color-cream: #fff4e3;
@@ -59,6 +73,10 @@
 }
 
 :root {
+  /* Behind the landing gate, seen only where a narrow phone's camera pulls back past the picture's edges:
+     the colours of gate-closed's own top edge (sky) and bottom edge (lawn), so the picture runs on into them. */
+  --gate-surround: linear-gradient(to bottom, var(--color-gate-sky-edge) 50%, var(--color-gate-lawn-edge) 50%);
+
   /* Spacing scale. */
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;

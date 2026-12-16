@@ -1,49 +1,62 @@
-// React hook that runs the gate sequence: closed, "Come In" (doors open, camera travels in), inside (brand
-// text and "Walk In"), walking toward the screen, then open (handed over to the Arrival chapter).
+// React hook that runs the landing gate: closed, "Karibu ndani" (camera push, doors swing open), inside (brand text
+// and "Walk In"), then walking: the walk-in takes over the screen (with reduced motion the gate fades over it).
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createGateMotion, playGateOpening, playWalkIn, type GateStep } from "@/animations/gateTimeline";
-import { markGateOpen } from "@/lib/journeyStore";
+import { createCameraRig } from "@/animations/gateCamera";
+import { playCalmWalkIn, playGateOpening, setDoorsAjar, type GateStep } from "@/animations/gateTimeline";
+import type { DoorwayShare, ShareBox } from "@/lib/gateCamera";
+import { beginWalkIn, reachInside } from "@/lib/journeyStore";
 import { useEscapeKey } from "./useEscapeKey";
 import { useScrollLock } from "./useScrollLock";
 
-export type GatePhase = "closed" | "opening" | "inside" | "walking" | "open";
+export type GatePhase = "closed" | "opening" | "inside" | "walking";
 
 type GateSequenceOptions = {
-  doorsOpenRadians: number;
-  /** Short crossfades instead of movement (reduced motion, or no WebGL to move). */
+  /** The doorway and its stone ring on the stage: the camera works out where to stop when "Karibu ndani" is pressed. */
+  doorway: DoorwayShare;
+  ring: ShareBox;
+  /** Short fades instead of movement (reduced motion). */
   calm: boolean;
+  /** The walk-in is its still end frame (reduced motion): "Walk In" fades the gate away over it. */
+  stillWalkIn: boolean;
 };
 
-export function useGateSequence({ doorsOpenRadians, calm }: GateSequenceOptions) {
+export function useGateSequence({ doorway, ring, calm, stillWalkIn }: GateSequenceOptions) {
   const [phase, setPhase] = useState<GatePhase>("closed");
-  const [motion] = useState(createGateMotion);
+  /** The full-screen gate layer: the timeline finds the stage's moving parts inside it. */
+  const layerRef = useRef<HTMLDivElement>(null);
   const stepRef = useRef<GateStep | null>(null);
 
-  // Skip (button or Escape) works from any step once the visitor has chosen to come in.
-  const finish = useCallback(() => {
-    stepRef.current?.cancel();
-    stepRef.current = null;
-    setPhase("open");
-    markGateOpen();
-  }, []);
-
   function comeIn() {
+    const layer = layerRef.current;
+    if (!layer) return;
     setPhase("opening");
-    stepRef.current = playGateOpening(motion, doorsOpenRadians, calm, () => {
+    stepRef.current = playGateOpening(layer, createCameraRig(layer, doorway, ring), calm, () => {
       stepRef.current = null;
       setPhase("inside");
+      reachInside();
     });
   }
 
   function walkIn() {
+    const layer = layerRef.current;
+    if (!layer) return;
     setPhase("walking");
-    stepRef.current = playWalkIn(motion, calm, finish);
+    beginWalkIn();
+    if (stillWalkIn) stepRef.current = playCalmWalkIn(layer, () => (stepRef.current = null));
   }
 
-  // Scrolling stays locked until the visitor has walked in, so each step has one clear action.
-  useScrollLock(phase !== "open");
-  useEscapeKey(phase !== "closed" && phase !== "open", finish);
-  useEffect(() => () => stepRef.current?.cancel(), []);
+  // Skip (button or Escape) jumps to the end of the step that is playing.
+  const skip = useCallback(() => stepRef.current?.finish(), []);
+  const moving = phase === "opening";
 
-  return { phase, motion, comeIn, walkIn, skip: finish };
+  // Scrolling stays locked until the visitor walks in: from then on, scrolling moves the walk-in.
+  useScrollLock(phase !== "walking");
+  useEscapeKey(moving, skip);
+  useEffect(() => () => stepRef.current?.cancel(), []);
+  // The doors rest slightly ajar from the first frame (a still pose, so reduced motion keeps it too).
+  useEffect(() => {
+    if (layerRef.current) setDoorsAjar(layerRef.current);
+  }, []);
+
+  return { phase, moving, layerRef, comeIn, walkIn, skip };
 }
