@@ -52,7 +52,8 @@ the sky colour, like time passing from golden hour to dusk.
 3. "Step In" (2026-12-26, replacing the live hand-over, steadying, pan, light and tunnel push): one finished video of the walk, its
    camera, light and sunset already in the picture, made from the user's clip (`karibu-ndani/finishing/README.md`). One for each screen
    shape (`content/walkVideos.ts`), chosen by `hooks/useWalkVideo.ts`, downloaded in full once the landing has loaded, then warmed up:
-   played unseen for 0.25 s and put back at its start. `animations/walkHandOver.ts` lays it exactly over the landing (maths in
+   played unseen for 0.25 s and put back at its start. Only before "Step In": on a slow
+   connection the video can arrive after it, and a warm-up then would rewind the walk and leave it at the gate (fixed 2026-12-26). `animations/walkHandOver.ts` lays it exactly over the landing (maths in
    `lib/walkFit.ts`), where it fades in over 0.3 s while it is still, then grows to cover the screen from 0.4 to 3.2 s: one transform
    the browser runs by itself. The landing is hidden as soon as it is covered and its sun stops being painted, so the browser has
    only the video to draw. The logo's glow is switched once, at 6 s, and fades by CSS (changing it on every frame made the walk drop

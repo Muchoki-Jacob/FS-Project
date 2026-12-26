@@ -34,21 +34,20 @@ export function useKaribuNdani(videoRef: RefObject<HTMLVideoElement | null>, { s
   const [videoFailed, setVideoFailed] = useState(false);
   const [skipped, setSkipped] = useState(false);
   const stopRef = useRef<() => void>(noop);
-  const stopPrimeRef = useRef<() => void>(noop);
   // The hero keeps the walk where it ended (under it, covered), so nothing behind the hero changes as it fades in.
   const walking = step === "walkIn" || isPastWalk(step);
   const usesStills = calm || videoFailed;
 
+  // Only before "Step In": on a slow connection the video may arrive after it, and the warm-up, which rewinds the video,
+  // would then stop the walk just as it starts.
   useEffect(() => {
     const video = videoRef.current;
-    if (!loaded || calm || !video) return;
-    stopPrimeRef.current = primeVideo(video);
-    return () => stopPrimeRef.current();
-  }, [loaded, calm, videoRef]);
+    if (!loaded || calm || walking || !video) return;
+    return primeVideo(video);
+  }, [loaded, calm, walking, videoRef]);
 
   useEffect(() => {
     if (!walking) return;
-    stopPrimeRef.current();
     let stopShow = noop;
     let stopWaiting = noop;
     const finish = () => {
