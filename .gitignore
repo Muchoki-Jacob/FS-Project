@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# working files kept on this computer only (test shots, original photos of people), and the zip already unpacked in karibu-ndani/
+/.claude/*
+!/.claude/launch.json
+/karibu-ndani.zip

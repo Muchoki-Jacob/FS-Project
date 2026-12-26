@@ -1,0 +1,115 @@
+/* The events stage's own set: its wooden floor, the red curtain and its drapes, the lamp, and the title that rises as the
+   curtain opens. The pictures are cut out of the user's curtain picture. Moved by animations/stageCurtain.ts. */
+
+.events-stage {
+  --lamp-size: clamp(4.2rem, 11svh, 7rem);
+  /* Where the light leaves the lamp. */
+  --lamp-mouth: calc(var(--lamp-size) * 0.86);
+  --stage-title-top: calc(var(--lamp-size) * 1.13);
+  /* The back of the floor, and the height of the stage's front edge. */
+  --floor-back: 68svh;
+  --stage-front: 5svh;
+}
+
+/* Everything behind the curtain: the camera moves in a little on the event in the light. */
+.stage-world {
+  transform-origin: var(--to) 70%;
+  transition: transform 1.4s var(--glide), transform-origin 1.4s var(--glide);
+}
+.stage-boards {
+  top: var(--floor-back);
+  background: linear-gradient(180deg, var(--color-stage-low), color-mix(in srgb, var(--color-stage-black) 50%, transparent) 22%, color-mix(in srgb, var(--color-stage-black) 68%, transparent)),
+    url("/images/events/stage/floor.webp") 50% 0 / 100% 100%;
+}
+
+.stage-cloth {
+  height: calc(100svh - var(--stage-front) + 1svh);
+}
+.stage-edge {
+  height: var(--stage-front);
+  background: url("/images/events/stage/edge.webp") 50% / 100% 100%;
+  filter: brightness(0.7);
+}
+.stage-drape {
+  width: max(12.5svh, 13vw);
+  max-width: none;
+  height: 99svh;
+  filter: drop-shadow(0 0 1.2rem var(--color-stage-black));
+}
+
+/* The lamp's light on the closed curtain. */
+.stage-closed-light {
+  --half: min(44vw, 48svh);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-bulb-core) 62%, transparent), color-mix(in srgb, var(--color-bulb-amber) 8%, transparent) 62%, transparent 76%);
+  clip-path: polygon(
+    calc(50% - 1.1rem) var(--lamp-mouth),
+    calc(50% + 1.1rem) var(--lamp-mouth),
+    calc(50% + var(--half)) 78%,
+    calc(50% - var(--half)) 78%
+  );
+}
+
+.stage-lamp {
+  width: var(--lamp-size);
+}
+/* It hangs from its bracket (a point in the drawing), and turns by the angle down to the event (--aim: from the middle, in vw). */
+.stage-lamp-head {
+  transform-origin: 50px 26px;
+  transition: transform var(--stand-up);
+}
+
+/* In the middle of the closed curtain and larger; up in its place once it is open. */
+.stage-title {
+  transform-origin: 50% 0;
+  transform: translateY(calc((42svh - var(--stage-title-top)) * var(--closed, 1))) scale(calc(1 + 0.35 * var(--closed, 1)));
+}
+
+/* Waiting to be chosen: a soft light breathes on each event in turn; the one pointed at glows. */
+.events-stage[data-open]:not([data-picked]) .stage-mark {
+  animation: stage-invite 2.6s calc(var(--turn) * 1.3s) ease-in-out infinite;
+}
+.events-stage .stage-event:not([data-place="lit"]) .stage-mark:is(:hover, :focus-visible) {
+  box-shadow: var(--stage-invite-glow);
+  animation: none;
+}
+@keyframes stage-invite {
+  50% { box-shadow: var(--stage-invite-glow); }
+}
+
+@media (min-width: 47.51rem) and (orientation: landscape) {
+  .events-stage[data-picked] .stage-world {
+    transform: scale(1.07);
+  }
+  .events-stage[data-picked] .stage-lamp-head {
+    transform: rotate(calc(-1 * atan2(var(--aim) * 1vw, 78svh)));
+  }
+}
+@media (max-width: 47.5rem), (orientation: portrait) {
+  .events-stage {
+    --floor-back: 56svh;
+  }
+  .stage-drape {
+    width: 19vw;
+  }
+}
+/* A phone held sideways: a small lamp, so the title clears the poster. */
+@media (orientation: landscape) and (max-height: 30rem) {
+  .events-stage {
+    --lamp-size: 2.4rem;
+  }
+}
+
+/* Reduced motion: nothing turns, moves in or breathes; the events keep a still, soft light. */
+@media (prefers-reduced-motion: reduce) {
+  .events-stage .stage-world,
+  .events-stage .stage-lamp-head {
+    transition: none;
+  }
+  .events-stage[data-picked] .stage-world {
+    transform: none;
+  }
+  .events-stage[data-open]:not([data-picked]) .stage-mark {
+    box-shadow: var(--stage-invite-glow);
+    animation: none;
+  }
+}

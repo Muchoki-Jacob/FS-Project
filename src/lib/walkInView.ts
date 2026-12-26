@@ -1,70 +1,97 @@
-// Pure maths for the walk-in's camera, in garden-open pixels: the view (what the screen shows of garden-open), the
-// widest view that fits inside the doorway or the tents picture, and where garden-open must sit on screen to show it.
-import type { ImagePoint } from "@/types/gate";
+// Maths for "Walk In", in screen (CSS) pixels: where the clip's first frame lies on the landing, where it lies once it
+// fills the screen, the box between the two, the clip's own camera at a moment, and the moves that put the clip's frame
+// and the landing's layer where they belong. Pure: no DOM.
+import type { Doorway, GardenAlignment, ImagePoint } from "@/types/gate";
+import { fromGardenPixel } from "./gateGeometry";
 
-/** What the screen shows: a box of garden-open, by its centre and width (its height follows the screen's shape). */
-export type WalkView = { readonly cx: number; readonly cy: number; readonly width: number };
-
-export type Ellipse = { readonly cx: number; readonly cy: number; readonly rx: number; readonly ry: number };
-export type Box = { readonly left: number; readonly top: number; readonly width: number; readonly height: number };
+/** A box on screen: its top-left corner and width (its height follows the clip's shape). */
+export type FrameBox = { readonly left: number; readonly top: number; readonly width: number };
+/** A move for an element whose transform origin is its top-left corner. */
+export type LayerMove = { readonly x: number; readonly y: number; readonly scale: number };
+/** The clip's camera at a moment: zoom about the frame's middle, then a shift (video pixels). */
+export type VideoCamera = { readonly zoom: number; readonly shift: readonly [number, number] };
+type TrackRow = VideoCamera & { readonly time: number };
 
 const HALF = 0.5;
-const SEARCH_STEPS = 40;
 
-/** The widest view centred on `centre` (screen height / width = `tall`) whose corners all stay inside `ellipse`. */
-export function widestInEllipse(ellipse: Ellipse, [x, y]: ImagePoint, tall: number): number {
-  const dx = Math.abs(x - ellipse.cx);
-  const dy = Math.abs(y - ellipse.cy);
-  const fits = (width: number) => ((dx + width * HALF) / ellipse.rx) ** 2 + ((dy + width * tall * HALF) / ellipse.ry) ** 2 <= 1;
-  let [low, high] = [0, 2 * ellipse.rx];
-  for (let step = 0; step < SEARCH_STEPS; step++) {
-    const middle = (low + high) * HALF;
-    if (fits(middle)) low = middle;
-    else high = middle;
-  }
-  return low;
+/** The frame's box as the video element draws it unmoved on a landscape screen: covering the screen. */
+export function coveringFrame(videoWidth: number, videoHeight: number, screenWidth: number, screenHeight: number): FrameBox {
+  const scale = Math.max(screenWidth / videoWidth, screenHeight / videoHeight);
+  return centredFrame(videoWidth * scale, videoWidth, videoHeight, screenWidth, screenHeight);
 }
 
-/** The widest view centred on `centre` that stays inside `box`. */
-export function widestInBox(box: Box, [x, y]: ImagePoint, tall: number): number {
-  const halfWidth = Math.min(x - box.left, box.left + box.width - x);
-  const halfHeight = Math.min(y - box.top, box.top + box.height - y);
-  return Math.max(0, 2 * Math.min(halfWidth, halfHeight / tall));
+/** A frame `width` wide, centred on the screen. */
+export function centredFrame(width: number, videoWidth: number, videoHeight: number, screenWidth: number, screenHeight: number): FrameBox {
+  return { left: (screenWidth - width) * HALF, top: (screenHeight - (width * videoHeight) / videoWidth) * HALF, width };
 }
 
-/** A view `width` wide centred as near `centre` as it can be while staying inside `box`. */
-export function viewInBox(box: Box, [x, y]: ImagePoint, width: number, tall: number): WalkView {
-  const height = width * tall;
-  const clamp = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high);
+/** Between two boxes: the width changes at an even pace (by ratio), the corner in a straight line. */
+export function boxBetween(from: FrameBox, to: FrameBox, at: number): FrameBox {
+  const ratio = (to.width / from.width) ** at;
   return {
-    cx: clamp(x, box.left + width * HALF, box.left + box.width - width * HALF),
-    cy: clamp(y, box.top + height * HALF, box.top + box.height - height * HALF),
-    width,
+    left: from.left + (to.left - from.left) * at,
+    top: from.top + (to.top - from.top) * at,
+    width: from.width * ratio,
   };
 }
 
-/** The view the screen shows now, from garden-open's box on screen (CSS pixels). */
-export function viewOfScreen(garden: Box, imageWidth: number, screen: { width: number; height: number }): WalkView {
-  const perPixel = imageWidth / garden.width;
+/** The move that takes an element drawn in box `from` to box `to` (both the same picture). */
+export function moveBetween(from: FrameBox, to: FrameBox): LayerMove {
+  const scale = to.width / from.width;
+  return { scale, x: to.left - scale * from.left, y: to.top - scale * from.top };
+}
+
+/** The clip's camera at `time`, interpolated along the measured track (held at its ends). */
+export function cameraAt(track: readonly TrackRow[], time: number): VideoCamera {
+  const first = track[0];
+  const last = track[track.length - 1];
+  if (!first || !last || time <= first.time) return first ?? { zoom: 1, shift: [0, 0] };
+  if (time >= last.time) return last;
+  const index = track.findIndex((row) => row.time > time);
+  const before = track[index - 1];
+  const after = track[index];
+  const at = (time - before.time) / (after.time - before.time);
   return {
-    cx: (screen.width * HALF - garden.left) * perPixel,
-    cy: (screen.height * HALF - garden.top) * perPixel,
-    width: screen.width * perPixel,
+    zoom: before.zoom * (after.zoom / before.zoom) ** at,
+    shift: [before.shift[0] + (after.shift[0] - before.shift[0]) * at, before.shift[1] + (after.shift[1] - before.shift[1]) * at],
   };
 }
 
 /**
- * The screen transform (origin top left: translate, then scale) that moves garden-open from where it sits on
- * screen now (`garden`) to show `view`.
+ * The landing's move at a moment: it follows the clip's own camera inside the frame's first box `start`, then the
+ * frame's growth from `start` to `now`, so the landing around the frame always continues the clip's picture.
+ * `videoWidth` and `videoHeight` give the frame's middle and its pixel size on screen.
  */
-export function screenMoveFor(view: WalkView, garden: Box, imageWidth: number, screen: { width: number; height: number }) {
-  const screenPerImage = garden.width / imageWidth;
-  const scale = screen.width / (view.width * screenPerImage);
-  const left = view.cx - view.width * HALF;
-  const top = view.cy - ((view.width * screen.height) / screen.width) * HALF;
-  return {
-    scale,
-    x: -scale * (garden.left + left * screenPerImage),
-    y: -scale * (garden.top + top * screenPerImage),
-  };
+export function landingMove(start: FrameBox, now: FrameBox, camera: VideoCamera, videoWidth: number, videoHeight: number): LayerMove {
+  const pixel = start.width / videoWidth;
+  const middleX = start.left + pixel * videoWidth * HALF;
+  const middleY = start.top + pixel * videoHeight * HALF;
+  // Inside `start`: P' = zoom * P + (1 - zoom) * middle + pixel * shift.
+  const cameraX = (1 - camera.zoom) * middleX + pixel * camera.shift[0];
+  const cameraY = (1 - camera.zoom) * middleY + pixel * camera.shift[1];
+  // Then the growth from `start` to `now`.
+  const grow = moveBetween(start, now);
+  return { scale: grow.scale * camera.zoom, x: grow.scale * cameraX + grow.x, y: grow.scale * cameraY + grow.y };
+}
+
+/**
+ * The clip's camera as a CSS transform for something laid on the clip's first frame, drawn `pixel` CSS pixels per
+ * video pixel, its transform-origin at the frame's middle: it stays on the same spot of the picture as the clip walks in.
+ */
+export function cameraTransform(camera: VideoCamera, pixel: number): string {
+  const [x, y] = camera.shift;
+  return `translate(${x * pixel}px, ${y * pixel}px) scale(${camera.zoom})`;
+}
+
+/**
+ * Points in the grounds picture (garden pixels) on the clip's first frame (video pixels), which is laid on the
+ * gate-closed picture at `onGate` (its corner, gate pixels, and gate pixels per video pixel).
+ */
+export function gardenToVideo(
+  points: readonly ImagePoint[], doorway: Doorway, alignment: GardenAlignment, onGate: { readonly scale: number; readonly offset: ImagePoint },
+): ImagePoint[] {
+  return points.map((point) => {
+    const [x, y] = fromGardenPixel(point, doorway, alignment);
+    return [(x - onGate.offset[0]) / onGate.scale, (y - onGate.offset[1]) / onGate.scale] as const;
+  });
 }

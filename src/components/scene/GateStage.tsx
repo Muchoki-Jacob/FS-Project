@@ -24,11 +24,12 @@ const CAMERA: GatePart = "camera";
 // The doors sit under the wall: as they swing inwards the wall hides whatever passes behind the stone ring. The
 // palms' canvases lie on the wall picture, over its own palms.
 // The stage starts as its own layer, so the first frames of the push are not spent drawing it. It is only a
-// picture, so it never takes a click: the plaque above it always does.
+// picture, so it never takes a click: the button above it always does.
 export function GateStage({ closedSrc, gardenSrc, closedAlt, gardenAlt, layout }: GateStageProps) {
   return (
     <div data-gate-part={CAMERA} className="pointer-events-none absolute inset-0 will-change-transform" style={{ transformOrigin: layout.doorwayCentre }}>
-      <GardenView src={gardenSrc} alt={gardenAlt} box={layout.gardenBox} origin={layout.gardenOrigin} patches={layout.swayPatches} />
+      <GardenView src={gardenSrc} alt={gardenAlt} box={layout.gardenBox} origin={layout.gardenOrigin} patches={layout.swayPatches}
+        doorLifts={layout.doorLifts} />
       <div className="absolute inset-0" style={{ perspective: PERSPECTIVE, perspectiveOrigin: layout.doorwayCentre }}>
         <GateDoor src={closedSrc} side="left" layout={layout.leftDoor} />
         <GateDoor src={closedSrc} side="right" layout={layout.rightDoor} />

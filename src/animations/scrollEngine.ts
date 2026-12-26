@@ -1,6 +1,7 @@
 // Scroll engine: turns scroll position into progress values from 0 to 1, for the whole page or one section.
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { EASE } from "./easing";
 
 type ProgressListener = () => void;
 
@@ -76,6 +77,79 @@ export function watchSectionProgress(
   });
   onProgress(trigger.progress);
   return () => trigger.kill();
+}
+
+type FollowOptions = {
+  /** Seconds the progress takes to catch up with the scroll (0: exactly with it). */
+  smooth: number;
+  /** Called before the first progress and whenever sizes change. */
+  onMeasure: () => void;
+  onProgress: (progress: number) => void;
+};
+
+/** Follows the scroll through one section, smoothed, from 0 to 1. Returns a function that stops. */
+export function followSection(section: HTMLElement, { smooth, onMeasure, onProgress }: FollowOptions): () => void {
+  ensureRegistered();
+  const at = { progress: 0 };
+  const show = () => onProgress(at.progress);
+  const tween = gsap.to(at, {
+    progress: 1,
+    ease: "none",
+    onUpdate: show,
+    scrollTrigger: {
+      trigger: section,
+      start: "top top",
+      end: "bottom bottom",
+      scrub: smooth || true,
+      onRefresh: () => {
+        onMeasure();
+        show();
+      },
+    },
+  });
+  onMeasure();
+  show();
+  return () => {
+    tween.scrollTrigger?.kill();
+    tween.kill();
+  };
+}
+
+/** Stops the scroll that is under way, if any: only one runs at a time. */
+let stopScrolling = (): void => undefined;
+
+/** How far it is from here to the end of one stretch of the page (by its id), in window heights. */
+export function windowsTo(id: string): number {
+  const stretch = document.getElementById(id);
+  return stretch ? Math.max(stretch.getBoundingClientRect().bottom / window.innerHeight - 1, 0) : 0;
+}
+
+/**
+ * Scrolls to the end of one stretch of the page (by its id) at an even, gentle pace; the visitor's own scroll takes over
+ * at once, and `onTakenOver` hears of it.
+ */
+export function scrollThrough(id: string, seconds: number, onTakenOver?: () => void): void {
+  const stretch = document.getElementById(id);
+  if (!stretch) return;
+  stopScrolling();
+  const at = { y: window.scrollY };
+  const end = at.y + stretch.getBoundingClientRect().bottom - window.innerHeight;
+  const tween = gsap.to(at, { y: end, duration: seconds, ease: EASE.even, onUpdate: () => window.scrollTo(0, at.y), onComplete: () => release() });
+  const release = () => {
+    window.removeEventListener("wheel", takeOver);
+    window.removeEventListener("touchstart", takeOver);
+  };
+  const stop = () => {
+    tween.kill();
+    release();
+  };
+  const takeOver = () => {
+    stop();
+    onTakenOver?.();
+  };
+  stopScrolling = stop;
+  window.addEventListener("wheel", takeOver, { passive: true });
+  window.addEventListener("touchstart", takeOver, { passive: true });
 }
 
 /** Re-measure every trigger, e.g. after scrolling is unlocked and the page size changes. */

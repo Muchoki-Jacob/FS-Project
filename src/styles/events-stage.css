@@ -1,0 +1,322 @@
+/* The events stage: how the one spotlight swings, and how a poster lies on the floor and stands up. Kept here, not in
+   Tailwind classes, because the light and the posters share sizes and move together. Colours are in tokens.css. */
+
+/* Registered, so the browser can glide the beam from one place to another. */
+@property --beam-x {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+@property --beam-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 300px;
+}
+@property --beam-floor {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 600px;
+}
+
+.events-stage {
+  /* The light, mixed from the bulb colours in tokens.css. */
+  --stage-pool: radial-gradient(closest-side, color-mix(in srgb, var(--color-bulb-core) 95%, transparent),
+    color-mix(in srgb, var(--color-bulb-amber) 60%, transparent) 62%, color-mix(in srgb, var(--color-bulb-amber) 32%, transparent) 90%, transparent);
+  --stage-mark: radial-gradient(closest-side, color-mix(in srgb, var(--color-bulb-amber) 34%, transparent),
+    color-mix(in srgb, var(--color-bulb-amber) 16%, transparent) 70%, transparent);
+  --stage-mark-hover: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  /* Where the posters lie, and where a lit one's foot stands (from the top). */
+  --floor: 81svh;
+  --lit-floor: 88svh;
+  /* Leaves clear room under the heading (on request, 2026-12-22). */
+  --poster-height: min(56svh, 34vw);
+  /* The soft pool a poster lies in: its width, how flat it looks, and the round picture inside it. */
+  --pool: min(34vw, 62svh);
+  --pool-flat: 0.36;
+  --disc: calc(var(--pool) * 0.76);
+  --glide: cubic-bezier(0.45, 0, 0.2, 1);
+  --stand-up: 0.9s var(--glide);
+}
+/* Before one is chosen they lie a little higher, with room for a date under each name. */
+.events-stage:not([data-picked]) {
+  --floor: 77svh;
+}
+
+/* The spotlight. Its lamp hangs still in the middle; the beam swings to where the chosen event stands (--to). */
+.stage-light {
+  --beam-x: 50%;
+  --beam-floor: var(--floor);
+  --beam-width: calc(var(--poster-height) * 0.8);
+  opacity: 0;
+  transition: opacity 0.4s, --beam-x var(--stand-up), --beam-width var(--stand-up), --beam-floor var(--stand-up);
+}
+.stage-light[data-on] {
+  opacity: 1;
+  animation: light-strike 0.9s both;
+}
+.stage-light[data-held] {
+  --beam-x: var(--to);
+  --beam-width: calc(var(--poster-height) * 1.25);
+  --beam-floor: var(--lit-floor);
+}
+/* One cone of light: --lamp-half is half its width at the lamp, --spread its width at the floor against the beam's. */
+.stage-cone {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-bulb-core) 66%, transparent),
+    color-mix(in srgb, var(--color-bulb-core) 27%, transparent) calc(var(--beam-floor) * 0.55),
+    color-mix(in srgb, var(--color-bulb-amber) 18%, transparent) var(--beam-floor));
+  clip-path: polygon(
+    calc(50% - var(--lamp-half)) var(--lamp-mouth),
+    calc(50% + var(--lamp-half)) var(--lamp-mouth),
+    calc(var(--beam-x) + var(--beam-width) * var(--spread) / 2) var(--beam-floor),
+    calc(var(--beam-x) - var(--beam-width) * var(--spread) / 2) var(--beam-floor)
+  );
+}
+.stage-pool {
+  left: var(--beam-x);
+  top: var(--beam-floor);
+  width: var(--beam-width);
+  aspect-ratio: 5 / 1;
+  background: var(--stage-pool);
+}
+/* The lamp catches, flickers and holds. */
+@keyframes light-strike {
+  0% { opacity: 0; }
+  16% { opacity: 0.8; }
+  28% { opacity: 0.2; }
+  46% { opacity: 0.9; }
+  58% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+/* An event: --slot is where it lies, --wait where it steps aside to while another has the light, --shape its poster's
+   width over its height, --focus the middle of its round piece. */
+.stage-event {
+  --at: var(--slot);
+  --poster-width: calc(var(--poster-height) * var(--shape));
+  --pool-height: calc(var(--pool) * var(--pool-flat));
+  --lying-height: calc(var(--disc) / var(--shape));
+  --below-disc: calc(var(--lying-height) * (1 - var(--focus)) - var(--disc) / 2);
+  perspective: 130svh;
+  perspective-origin: var(--at) 20svh;
+}
+.stage-event[data-place="aside"] {
+  --at: var(--wait);
+}
+
+/* Lying flat, a round picture like a coaster on a table... */
+.stage-poster {
+  left: var(--at);
+  top: calc(var(--floor) + var(--pool-height) * 0.36 - var(--lying-height));
+  width: var(--disc);
+  height: var(--lying-height);
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  transform: rotateX(90deg) translateY(var(--below-disc));
+  clip-path: inset(
+    calc(var(--lying-height) * var(--focus) - var(--disc) / 2) 0 var(--below-disc) 0 round calc(var(--disc) / 2)
+  );
+  filter: brightness(0.8);
+  transition: left var(--stand-up), top var(--stand-up), width var(--stand-up), height var(--stand-up),
+    transform var(--stand-up), clip-path var(--stand-up), filter 0.5s;
+}
+.stage-poster::after {
+  content: "";
+  position: absolute;
+  bottom: var(--below-disc);
+  left: 0;
+  width: var(--disc);
+  height: var(--disc);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 5px var(--color-accent);
+  transition: opacity 0.3s;
+}
+/* ...and in the light it stands up on its near edge and opens into the full poster. */
+[data-place="lit"] .stage-poster {
+  top: calc(var(--lit-floor) - var(--poster-height));
+  width: var(--poster-width);
+  height: var(--poster-height);
+  transform: rotateX(0deg) translateY(0px);
+  clip-path: inset(0px 0px 0px 0px round 0px);
+  filter: brightness(1);
+  transition-delay: 0.45s;
+}
+[data-place="lit"] .stage-poster::after {
+  opacity: 0;
+}
+
+/* The pool it lies in, pointed at or pressed to bring the light over. */
+.stage-mark {
+  left: var(--at);
+  top: calc(var(--floor) - var(--pool-height) / 2);
+  width: var(--pool);
+  height: var(--pool-height);
+  background: var(--stage-mark);
+  border-radius: 50%;
+  transition: background-color 0.3s, left var(--stand-up);
+}
+.stage-mark:hover {
+  background-color: var(--stage-mark-hover);
+}
+.stage-mark:is(:hover, :focus-visible) + .stage-poster {
+  filter: brightness(1.05);
+}
+[data-place="lit"] .stage-mark {
+  pointer-events: none;
+  background: none;
+}
+/* Out of the light: a little dim and soft, with only its name, so only one event speaks of tickets. */
+[data-place="aside"] .stage-poster {
+  filter: brightness(0.6) blur(1.2px);
+}
+[data-place="aside"] .stage-mark:is(:hover, :focus-visible) + .stage-poster {
+  filter: brightness(0.95) blur(0px);
+}
+
+/* The lit event's details, beside its poster on the side with room. */
+.stage-details {
+  top: 31svh;
+  left: calc(var(--at) + var(--poster-width) / 2);
+  width: min(27vw, 25rem);
+  padding: 0.25rem 1.6rem 1.25rem 2.1rem;
+  visibility: hidden;
+  opacity: 0;
+}
+.stage-details[data-side="left"] {
+  right: calc(100% - var(--at) + var(--poster-width) / 2);
+  left: auto;
+  padding: 0.25rem 2.1rem 1.25rem 1.6rem;
+}
+[data-place="lit"] .stage-details {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.6s 1.25s;
+}
+
+/* A phone, or any tall or narrow window: the light stays in the middle, reaches down to the chosen event and lifts its
+   poster up into place; the details go under it. */
+@media (max-width: 47.5rem), (orientation: portrait) {
+  .events-stage {
+    --floor: 86.5svh;
+    --lit-floor: 57svh;
+    --poster-height: min(32svh, 80vw);
+    --pool: min(29vw, 17svh);
+    --pool-flat: 0.44;
+    --disc: calc(var(--pool) * 0.86);
+  }
+  /* Until one is chosen there is room for them to lie larger. */
+  .events-stage:not([data-picked]) {
+    --floor: 73svh;
+    --pool: min(44vw, 26svh);
+  }
+  .stage-event {
+    --slot: var(--narrow-slot);
+    --wait: var(--narrow-wait);
+  }
+  .stage-light,
+  .stage-light[data-held] {
+    --beam-x: 50%;
+    --beam-floor: var(--lit-floor);
+    --beam-width: min(104vw, calc(var(--poster-height) * 1.25));
+  }
+  /* Two names for one move, taken in turn, so it plays afresh for each new choice. */
+  .stage-light[data-reach="a"] {
+    animation: light-reach-a 1.3s var(--glide) both;
+  }
+  .stage-light[data-reach="b"] {
+    animation: light-reach-b 1.3s var(--glide) both;
+  }
+  [data-place="lit"] .stage-poster {
+    left: 50%;
+  }
+  [data-place="lit"] .stage-mark {
+    visibility: hidden;
+  }
+  .stage-details,
+  .stage-details[data-side="left"] {
+    inset: calc(var(--lit-floor) + 3.5svh) 1.5rem auto;
+    width: auto;
+    max-width: 25rem;
+    margin: auto;
+    padding: 0;
+  }
+  /* Two prices to a line; a single one in the middle. */
+  .stage-prices {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1.1rem;
+    margin-top: 0.4rem;
+    white-space: nowrap;
+  }
+  .stage-prices > div {
+    gap: 0.4rem;
+    font-size: 1em;
+  }
+  .stage-prices > div:only-child {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}
+/* A small phone: everything a little smaller, so the waiting event stays clear of the ticket link. */
+@media (orientation: portrait) and (max-height: 44rem) {
+  .events-stage {
+    --floor: 87svh;
+    --lit-floor: 54svh;
+    --poster-height: min(30svh, 80vw);
+    --pool: 27vw;
+  }
+}
+/* A phone held sideways: the details drawn together, so the ticket link stays on screen. */
+@media (orientation: landscape) and (max-height: 30rem) {
+  .events-stage {
+    --floor: 81svh;
+    --lit-floor: 80svh;
+    --poster-height: min(50svh, 33vw);
+    --pool: min(24vw, 42svh);
+  }
+  .events-stage:not([data-picked]) {
+    --floor: 72svh;
+    --pool: min(34vw, 62svh);
+  }
+  .stage-details,
+  .stage-details[data-side="left"] {
+    top: 25svh;
+    width: 41vw;
+    padding-inline: 1.25rem;
+  }
+  .stage-details > * {
+    margin-top: 0.4rem;
+  }
+  .stage-prices {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1rem;
+    white-space: nowrap;
+  }
+  .stage-prices > div {
+    font-size: 1em;
+  }
+}
+@keyframes light-reach-a {
+  38% { --beam-x: var(--narrow-to); --beam-floor: var(--floor); --beam-width: calc(var(--pool) * 1.05); }
+}
+@keyframes light-reach-b {
+  38% { --beam-x: var(--narrow-to); --beam-floor: var(--floor); --beam-width: calc(var(--pool) * 1.05); }
+}
+
+/* Reduced motion: the light and the posters change with a soft fade, without swinging or standing up. */
+@media (prefers-reduced-motion: reduce) {
+  .stage-light,
+  .stage-light[data-on],
+  .stage-light[data-reach] {
+    animation: none;
+    transition: opacity 0.5s;
+  }
+  .stage-poster,
+  [data-place="lit"] .stage-poster {
+    transition: filter 0.5s;
+  }
+  .stage-mark {
+    transition: none;
+  }
+  [data-place="lit"] .stage-details {
+    transition: opacity 0.5s;
+  }
+}

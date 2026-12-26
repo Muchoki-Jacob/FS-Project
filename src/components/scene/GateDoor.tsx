@@ -23,7 +23,6 @@ const EDGE_PLACE = {
 export function GateDoor({ src, side, layout }: GateDoorProps) {
   const door: GatePart = `${side}-door`;
   const leaf: GatePart = `${side}-leaf`;
-  const shade: GatePart = `${side}-shade`;
   return (
     <div
       data-gate-part={door}
@@ -40,8 +39,6 @@ export function GateDoor({ src, side, layout }: GateDoorProps) {
           className={`absolute inset-y-0 from-door-wood to-transparent ${side === "left" ? "right-0 bg-linear-to-l" : "left-0 bg-linear-to-r"}`}
           style={layout.seamGlow}
         />
-        {/* Darkens the door as it turns away from the light. */}
-        <div data-gate-part={shade} className="absolute inset-0 bg-ink opacity-0" />
       </div>
       <div
         data-gate-part={leaf}

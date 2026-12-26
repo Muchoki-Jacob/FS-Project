@@ -5,13 +5,20 @@
  * settles a few steps back from it, the open gate framed by its wall (see GATE_END_SCALE).
  */
 export const openingTimings = {
-  /** The headline and plaque fade as the move begins. */
+  /** The headline and button fade as the move begins. */
   textFade: 0.4,
   /** The whole move, from rest to the stop in front of the open gate. */
   push: 3.3,
   /** The doors start to swing almost at once, and are fully open well before the camera stops. */
   doorsStart: 0.1,
   doors: 1.6,
+  /**
+   * Over the last part of their swing the swinging doors fade away, leaving the open doors painted in the grounds
+   * picture right beneath them, lifted to the closed gate's brightness (doorLift in gateScene.ts; on request,
+   * 2026-12-18: "the same door, not a door pasted in"). The clip's first frame is lifted alike, so "Walk In" changes
+   * nothing.
+   */
+  doorsSettle: 0.6,
 } as const;
 
 /**
@@ -21,14 +28,17 @@ export const openingTimings = {
  * - minWall: the least wall and ring left showing beside the opening on every side.
  * - minWallNarrow: the least wall left beyond the whole stone ring, which is never cropped; on a narrow phone the
  *   camera pulls back as far as this needs.
+ * - belowText: clear sky between the brand text ("FILM SUNSET" and its tagline) and the top of the stone ring. The
+ *   whole ring stays below the text on every screen, so the camera stops as far back as that needs.
  */
-export const GATE_END_SCALE = { openingHeight: 0.72, minWall: 0.12, minWallNarrow: 0.04 } as const;
+export const GATE_END_SCALE = { openingHeight: 0.72, minWall: 0.12, minWallNarrow: 0.04, belowText: 0.02 } as const;
 
 /**
- * Depth: the garden is further away than the wall, so it grows more slowly as the camera moves in (parallax).
- * The garden's scale is the camera's scale to the power (1 - gardenDepth).
+ * Depth: how much more slowly the garden grows than the wall as the camera moves in (parallax). The garden's scale
+ * is the camera's scale to the power (1 - gardenDepth). 0: the grounds picture has the gate's own open doors painted
+ * in it, which belong to the wall, so it must move with the wall or they would slip out from behind the real doors.
  */
-export const gardenDepth = 0.08;
+export const gardenDepth = 0;
 
 /**
  * The doors are never fully shut: at rest each stands this far open (degrees), a narrow gap between them showing
@@ -36,11 +46,11 @@ export const gardenDepth = 0.08;
  */
 export const doorsAjarDegrees = 20;
 
-/** How far the doors swing (degrees): open wide, but short of 90 so each is still seen beside the opening. */
-export const doorsOpenDegrees = 80;
-
-/** How dark a door gets as it turns away (share of the shade colour laid over it). */
-export const doorShadeMax = 0.6;
+/**
+ * How far the doors swing (degrees). Measured from the grounds picture (2026-12-18): at this angle each door's inner
+ * edge lands on the painted open door's inner edge, so only the swinging pair is ever seen.
+ */
+export const doorsOpenDegrees = 68;
 
 /** Once inside: the brand text, then the Walk In button. */
 export const insideTimings = {
@@ -54,6 +64,12 @@ export const reducedMotionFade = 0.4;
 
 /** The gate fades in once its pictures are ready. */
 export const gateAppearFade = 0.6;
+
+/**
+ * The gate never waits longer than this for its pictures: after it, it fades in anyway, and each picture draws as
+ * it arrives. (If the page's scripts never run at all, a CSS fallback shows it a little later: see globals.css.)
+ */
+export const gateAppearLongestWait = 5;
 
 /**
  * GSAP slows timelines down when frames drop, so on a struggling device a step could drag on. Each step is

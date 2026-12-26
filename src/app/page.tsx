@@ -1,20 +1,24 @@
 // Home page: lists the chapters in story order, plus the pieces that stay on screen throughout.
-import { copy } from "@/content/copy";
-import { brandLogo } from "@/content/brand";
-import { Header } from "@/components/ui/Header";
+import { JourneyHeader } from "@/components/chapters/JourneyHeader";
+import { JourneyScrollRail } from "@/components/chapters/JourneyScrollRail";
 import { GateChapter } from "@/components/chapters/GateChapter";
-import { WalkInChapter } from "@/components/chapters/WalkInChapter";
-import { JourneyScrollCue } from "@/components/chapters/JourneyScrollCue";
+import { KaribuNdaniChapter } from "@/components/chapters/KaribuNdaniChapter";
+import { HeroChapter } from "@/components/chapters/HeroChapter";
+import { ComeAliveChapter } from "@/components/chapters/ComeAliveChapter";
+import { EventsChapter } from "@/components/chapters/EventsChapter";
 
 export default function Home() {
   return (
     <>
-      <Header logoSrc={brandLogo.src} logoWidth={brandLogo.width} logoHeight={brandLogo.height} logoAlt={copy.brandName} />
+      <JourneyHeader />
       <main>
         <GateChapter />
-        <WalkInChapter />
+        <KaribuNdaniChapter />
+        <HeroChapter />
+        <ComeAliveChapter />
+        <EventsChapter />
       </main>
-      <JourneyScrollCue />
+      <JourneyScrollRail />
     </>
   );
 }

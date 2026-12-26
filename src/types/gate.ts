@@ -18,7 +18,7 @@ export type Doorway = {
 };
 
 /**
- * How garden-open lines up with gate-closed. Both show the same gate; garden-open is framed closer:
+ * How the garden picture lines up with gate-closed. Both show the same gate; the garden picture is framed closer:
  * gardenPixel = scale * (closedPixel - doorway.centre) + doorway.centre + offset.
  */
 export type GardenAlignment = {
@@ -35,12 +35,12 @@ export type ImageAnchor = {
   readonly fontSize: number;
 };
 
-/** A patch of distant foliage or bunting in garden-open that sways in the wind (garden-open pixels). */
+/** A patch of distant foliage or bunting in the garden picture that sways in the wind (garden picture pixels). */
 export type SwayRegion = {
   readonly name: string;
   readonly centre: ImagePoint;
   readonly radius: ImagePoint;
-  /** Largest sideways movement, in garden-open pixels. */
+  /** Largest sideways movement, in garden picture pixels. */
   readonly amplitude: number;
   /** One full sway, in seconds. */
   readonly periodSeconds: number;
@@ -75,10 +75,11 @@ export type DoorSide = "left" | "right";
 /**
  * The stage's moving parts, named in their `data-gate-part` attribute so the gate timeline can find them inside the
  * gate layer: the whole stage ("camera": scaling it is the camera moving), each door half ("door": it turns), its
- * face and edge ("leaf": they fade) and the shade that darkens it as it turns away, the garden behind the doorway ("garden"), its foliage patches ("sway", in the order of the
+ * face and edge ("leaf": they fade), the garden behind the doorway ("garden"), its foliage patches ("sway", in the order of the
  * sway regions), the palm trees' canvases ("palms", in the order of the palm groups) and the colour around the
  * picture ("surround", seen where a narrow phone's camera pulls back past its edges). With reduced motion the gate fades
- * to a still of the garden instead ("garden-still"). "layer" is the whole landing view, which the walk-in moves as its camera.
+ * to a still of the garden instead ("garden-still"). "layer" is the landing's whole view, which "Walk In" moves on through
+ * the doorway.
  */
 export type GatePart =
-  | "camera" | `${DoorSide}-door` | `${DoorSide}-leaf` | `${DoorSide}-shade` | "garden" | "garden-still" | "sway" | "palms" | "surround" | "layer";
+  | "camera" | `${DoorSide}-door` | `${DoorSide}-leaf` | "garden" | "garden-still" | "sway" | "palms" | "surround" | "layer";

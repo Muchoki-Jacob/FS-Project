@@ -1,4 +1,4 @@
-/* Design tokens: the only place colours, fonts and spacing are defined (placeholders until brand is final). */
+/* Design tokens: the only place colours, fonts and spacing are defined (the brand palette, on request, 2026-12-22: navy, sunset orange, cream, a touch of pink). */
 
 /* "static" emits every token as a CSS variable on :root, even if no Tailwind class uses it yet.
    Each token also becomes a Tailwind class, e.g. bg-sunset-orange, text-cream, font-display. */
@@ -6,8 +6,13 @@
   /* Sky ramp, in story order: golden hour to night. */
   --color-sky-gold: #f6d58e;
   --color-sunset-orange: #f08a3c;
-  --color-dusk: #7a3e5c;
-  --color-night: #1c1530;
+  --color-dusk: #3a3f6b;
+  --color-night: #10203f;
+  /* The deepest night, behind the sunset night glow: the navy of the logo. */
+  --color-night-deep: #081428;
+
+  /* The one action and highlight colour: every main button, and the key words in the text. Dark text on it. */
+  --color-accent: #ff9b45;
 
   /* Sunset gold, the dominant family: a richer gold between the pale sky and the orange. */
   --color-sunset-gold: #f2b84b;
@@ -25,51 +30,69 @@
   /* Warm timber for the cinema doors and the garden fence. */
   --color-wood: #8a5a34;
 
-  /* The gate headline: a dark warm brown, read against the golden sky. */
+  /* A warm shade, only for the soft shadow under cream words on a bright sky. */
   --color-cocoa: #712619;
 
-  /* The brass plaque on the gate's buttons ("Karibu ndani", "Walk In"): light at the top, deeper at the bottom, darker rim. */
-  --color-plaque-light: #edc47b;
-  --color-plaque: #e7b86a;
-  --color-plaque-deep: #cd9a51;
-  --color-plaque-rim: #7f5422;
+  /* The gate's buttons ("Karibu ndani", "Step In"), from the gate's own wood: sunlit paper, the sun
+     rays on it, the coloured end (the doors' darker wood), and the wood's deepest grain for the words. */
+  --color-gate-button: #fbd08c;
+  --color-gate-button-ray: #ffe7b8;
+  --color-gate-button-end: #8f4715;
+  --color-gate-button-ink: #462008;
 
   /* The gate doors' edge, seen as they swing open: lit wood catching the sunset, shading to the door's own wood. */
   --color-door-edge-lit: #f0c27e;
   --color-door-edge: #a8692f;
   /* The doors' wood beside the seam (sampled): softens the bright light painted along it. */
   --color-door-wood: #e8862c;
+  /* Lifts the open doors painted in the grounds picture and the clip back to the closed gate's brightness: a colour-
+     dodge of this grey multiplies by 1 / (1 - 0.315) = 1.46 (content/gateScene.ts, the painted doors). */
+  --color-door-lift: #505050;
 
   /* Gate-closed's top and bottom edge colours (sampled), around the picture when a phone's camera pulls back. */
   --color-gate-sky-edge: #cec8c2;
   --color-gate-lawn-edge: #9c962f;
 
-  /* The walk-in's dusk, laid over the lawn as the camera walks in: a see-through tint (top to bottom) and a
-     darkening, so the sunny garden settles into the evening of the tents picture. */
-  --color-walk-in-dusk-from: rgba(150, 70, 140, 0.35);
-  --color-walk-in-dusk-to: rgba(255, 140, 90, 0.2);
-  --color-walk-in-dim: rgb(30, 22, 40);
-  /* The walk-in's vignette, growing with the dusk. */
-  --color-walk-in-vignette: rgba(0, 0, 0, 0.5);
+  /* The setting sun over the journey: a pale core with a gold rim high in the sky, deepening to orange-red near the
+     horizon. */
+  --color-sun-core: #fff6dc;
+  --color-sun-rim: #ffd486;
+  --color-sun-low: #ff7a38;
+  /* The low sun's own disc: its orange lightened toward the pale core, so it stays clear against an orange sky. */
+  --color-sun-low-core: #ffbe92;
+  /* The afterglow left where the sun went down: orange with a touch of rose. */
+  --color-afterglow: #e47b4a;
 
-  /* Tickets button only. No other element may use it, so the ticket action always stands out. */
-  --color-ticket: #0b6e99;
+  /* The sky's own colours through the sunset, multiplied over the open sky only (content/sunset.ts, skyTint): clear
+     (no change), a gold glaze, deep amber by the low sun, rose and lavender above it, then the blue of early
+     dusk over an orange-pink ember band where the sun went down. */
+  --color-sky-tint-clear: #ffffff;
+  --color-sky-tint-golden: #ffe0aa;
+  --color-sky-tint-amber: #ffad6b;
+  --color-sky-tint-rose: #eca5b0;
+  --color-sky-tint-lavender: #bcb0e0;
+  --color-sky-tint-violet: #4560ad;
+  --color-sky-tint-ember: #ff9a74;
 
-  /* Text and surfaces. */
+  /* The hero's own lights, laid over its photo: a festoon bulb's warm-white heart and its amber glow. */
+  --color-bulb-core: #fff1cc;
+  --color-bulb-amber: #ffce82;
+
+  /* Text and surfaces: cream to read on the dark, the logo's navy to read on the light. */
   --color-cream: #fff4e3;
-  --color-ink: #2a1d1a;
+  --color-ink: #0b1730;
 
-  /* Fonts: system placeholders so nothing extra is downloaded until fonts are confirmed. */
-  --font-display: Georgia, "Times New Roman", serif;
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-label: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Fonts (on request, 2026-12-22; files in public/fonts, loaded in app/layout.tsx): Bebas Neue, tall narrow capitals in
+     one weight, for titles and buttons; DM Sans for everything that is read. */
+  --font-display: var(--font-bebas-neue), "Arial Narrow", Impact, sans-serif;
+  --font-body: var(--font-dm-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-label: var(--font-dm-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* A soft cream halo that lifts dark text off a bright, busy sky. */
-  --text-shadow-glow: 0 0 0.3em var(--color-cream), 0 0 0.9em var(--color-cream);
-
-  /* Cream text over a moving photograph: a dark lift for contrast plus a warm sunset glow. */
-  --text-shadow-lift: 0 0.04em 0.18em color-mix(in srgb, var(--color-ink) 70%, transparent),
-    0 0 0.8em color-mix(in srgb, var(--color-sunset-gold) 55%, transparent);
+  /* Cream text over a bright, moving sky: a close warm-brown edge, then a wider warm shadow under the letters (no dark
+     pool behind the text, which read as a grey smoky band: on request, 2026-12-18). */
+  --text-shadow-lift: 0 0.02em 0.06em color-mix(in srgb, var(--color-cocoa) 85%, transparent),
+    0 0.05em 0.3em color-mix(in srgb, var(--color-cocoa) 60%, transparent),
+    0 0.1em 0.9em color-mix(in srgb, var(--color-cocoa) 35%, transparent);
 }
 
 :root {
@@ -77,14 +100,157 @@
      the colours of gate-closed's own top edge (sky) and bottom edge (lawn), so the picture runs on into them. */
   --gate-surround: linear-gradient(to bottom, var(--color-gate-sky-edge) 50%, var(--color-gate-lawn-edge) 50%);
 
+  /* After the landing: a soft light pool behind the logo, so it stays readable over the dark tunnel and dusk (restored
+     as it was, on request, 2026-12-18; a softer pool was tried and lost the pale "ET" against the bright hedge). */
+  --logo-backing: radial-gradient(closest-side, color-mix(in srgb, var(--color-cream) 85%, transparent) 55%, transparent);
+  /* The same pool at dusk (from about 6.5 s of the walk, on request 2026-12-18: the pale pool showed as a white oval
+     over the darkening tents and hedge): warm apricot like lantern light, fainter and tighter, still enough behind
+     the logo's dark letters. The sunset crossfades the two (content/sunset.ts, logoGlowDusk). */
+  --color-logo-dusk-glow: #f2c48e;
+  --logo-backing-dusk: radial-gradient(closest-side, color-mix(in srgb, var(--color-logo-dusk-glow) 72%, transparent) 42%, transparent 92%);
+
+  /* The sun and its afterglow are drawn on a canvas from the colour tokens above (rings in content/sunset.ts). */
+  /* The low sun's light from the right (soft-light: deepens the gold, never flattens it), fading out across the scene
+     so the side away from the sun is left cooler. */
+  --sunset-warm: radial-gradient(110% 120% at 100% 45%, var(--color-sunset-orange) 0%,
+    color-mix(in srgb, var(--color-rose) 70%, transparent) 50%, transparent 100%);
+  /* Golden hour on the field: a gold light from the sun's side (top right), fading out away from it, in soft-light,
+     so it warms and lifts the picture's mid-tones and highlights without washing it out or lighting all of it alike. */
+  --sunset-golden: radial-gradient(120% 115% at 92% 6%, var(--color-sun-rim) 0%,
+    color-mix(in srgb, var(--color-sunset-gold) 85%, transparent) 50%, transparent 100%);
+  /* Nightfall over the walk (on request, 2026-12-22): the look of the hero (--night-glow-sky, --night-glow-horizon) coming
+     in while the visitor walks: navy from the top, the sunset low between, navy again at the ground. */
+  --nightfall: radial-gradient(75% 26% at 50% 57%, color-mix(in srgb, var(--color-sunset-orange) 20%, transparent), color-mix(in srgb, var(--color-rose) 12%, transparent) 50%, transparent),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-night-deep) 82%, transparent), color-mix(in srgb, var(--color-night) 42%, transparent) 36%, color-mix(in srgb, var(--color-night) 16%, transparent) 56%, color-mix(in srgb, var(--color-night-deep) 38%, transparent) 78%, color-mix(in srgb, var(--color-night-deep) 72%, transparent));
+
+  /* The hero: each bulb's glow (screen-blended over its own bulb in the photo, above the dim, so the lights glow out),
+     and how much brighter the big screen is shown than the photo (above the dim). */
+  --hero-bulb-glow: radial-gradient(circle, var(--color-bulb-core) 0%, color-mix(in srgb, var(--color-bulb-amber) 80%, transparent) 28%, transparent 70%);
+  --hero-screen-lift: 1.25;
+  /* The sunset night glow (on request, 2026-12-19): the look of the hero and of every page after it. Night darkness
+     from the top, and a warm sunset glow (orange into rose) low along the horizon, as if the sun has just gone down
+     behind the trees. Laid over a page's photo (the photo untouched); `--night-glow-sky` darkens from above,
+     `--night-glow-horizon` is screen-blended so it lights the scene rather than painting over it. */
+  /* A title's edge in the logo's navy: thin and crisp, so it reads on the bright sky; it does not show on a night scene. */
+  --title-lift: drop-shadow(0 0 0.012em var(--color-ink)) drop-shadow(0 0.035em 0 color-mix(in srgb, var(--color-ink) 85%, transparent));
+  /* The sunset in type. */
+  --sunset-text: linear-gradient(90deg, var(--color-sunset-gold), var(--color-sunset-orange) 55%, var(--color-rose));
+  /* The dusky glass behind an invitation card, dark enough to read over a lit photo. */
+  --invite-glass: color-mix(in srgb, var(--color-night-deep) 78%, transparent);
+  /* On a wide screen the hero's headline runs along the open sky on one line, and its story grows with it. */
+  --hero-headline-size: clamp(3.5rem, 5.6vw, 6.25rem);
+  --hero-story-size: clamp(1.0625rem, 1.4vw, 1.5rem);
+  --action-glow: 0 8px 28px -6px color-mix(in srgb, var(--color-sunset-orange) 70%, transparent);
+  --action-glow-hover: 0 8px 28px -6px var(--color-blossom-pink);
+  --night-glow-sky: linear-gradient(180deg, color-mix(in srgb, var(--color-night-deep) 80%, transparent) 0%, color-mix(in srgb, var(--color-night) 35%, transparent) 45%, transparent 62%, color-mix(in srgb, var(--color-night-deep) 70%, transparent) 88%, var(--color-night-deep) 100%);
+  --night-glow-horizon: radial-gradient(70% 34% at 50% 58%, color-mix(in srgb, var(--color-sunset-orange) 45%, transparent) 0%, color-mix(in srgb, var(--color-rose) 30%, transparent) 45%, transparent 100%);
+  /* Over the hero photo (on request, 2026-12-19: darker, so the words read); the bulbs and the big screen are laid
+     above it, so they still glow. */
+  --hero-dim: color-mix(in srgb, var(--color-ink) 40%, transparent);
+  /* "Watch it come alive": the hero's look matched on its own photo (measured, 2026-12-21), so scrolling on feels like
+     one evening: the dim, the night from above, the low glow, and the dark the cards stand on. */
+  --crowd-dim: color-mix(in srgb, var(--color-ink) 32%, transparent);
+  --crowd-glow-sky: linear-gradient(180deg, color-mix(in srgb, var(--color-night-deep) 80%, transparent) 2.5%, color-mix(in srgb, var(--color-night) 35%, transparent) 45%, transparent 61.4%);
+  --crowd-glow-horizon: radial-gradient(95% 36% at 50% 57.6%, color-mix(in srgb, var(--color-sunset-orange) 45%, transparent) 0%, color-mix(in srgb, var(--color-rose) 31%, transparent) 45%, transparent 100%);
+  --crowd-shade: linear-gradient(180deg, transparent, color-mix(in srgb, var(--color-night-deep) 50%, transparent) 45%, color-mix(in srgb, var(--color-night-deep) 88%, transparent));
+  /* The big screen before a choice's video has arrived. */
+  --screen-card: radial-gradient(90% 80% at 50% 100%, color-mix(in srgb, var(--color-sunset-orange) 60%, transparent), color-mix(in srgb, var(--color-rose) 40%, transparent) 50%, transparent);
+  /* The page's own scrollbar: a faint track, and an orange handle (a plain colour, not a gradient). */
+  --scroll-track: color-mix(in srgb, var(--color-cream) 16%, transparent);
+  --scroll-handle: var(--color-accent);
+  /* The places' glass bar, and the soft shadow it lies on. */
+  --place-glass: color-mix(in srgb, var(--color-night-deep) 72%, transparent);
+  --place-bar-shadow: 0 10px 30px color-mix(in srgb, var(--color-night-deep) 60%, transparent);
+  /* The simple cards (on request, 2026-12-21): night navy with a low orange glow; the chosen one in the accent orange. The
+     darker lower edge makes them look raised, to be pressed. */
+  --color-card-navy: #182b52;
+  --color-card-navy-low: #2a3560;
+  --color-card-edge: #060e1e;
+  --color-card-chosen: #ffb877;
+  --color-card-chosen-edge: #b0561c;
+  --choice-card: radial-gradient(110% 90% at 50% 115%, color-mix(in srgb, var(--color-sunset-orange) 60%, transparent), transparent 75%), linear-gradient(180deg, var(--color-card-navy), var(--color-card-navy-low));
+  --choice-card-chosen: linear-gradient(180deg, var(--color-card-chosen), var(--color-accent));
+  --choice-raised: 0 5px 0 var(--color-card-edge), 0 14px 22px color-mix(in srgb, var(--color-night-deep) 55%, transparent);
+  --choice-raised-chosen: 0 5px 0 var(--color-card-chosen-edge), 0 0 1.9rem color-mix(in srgb, var(--color-sunset-orange) 65%, transparent);
+  /* Where its parts stand on a wide window (shares of its height, so a short one still fits them all). */
+  --come-alive-title-top: 5.5svh;
+  --come-alive-title-size: clamp(1.9rem, min(5.2vw, 8svh), 4.75rem);
+  --places-top: 17svh;
+  --choices-bottom: 7svh;
+  --choice-height: clamp(2.75rem, 9svh, 5.5rem);
+  --choice-size: clamp(1.05rem, 1.75vw, 1.6rem);
+  /* The events stage (2026-12-22): only colour, no picture: almost black above, the sunset low along the floor. Its one
+     spotlight's beam fading as it falls, the pool where it lands, and the faint pool each event lies in. */
+  --color-stage-black: #040914;
+  --color-stage-low: #16264d;
+  --color-stage-floor: #2b3162;
+  /* Its lamp, as in the user's curtain picture: dark steel with a shine, and a gold rim. */
+  --color-lamp-dark: #0a0f16;
+  --color-lamp-steel: #28313c;
+  --color-lamp-shine: #46505c;
+  --color-lamp-gold: #b8873c;
+  /* The soft light around an event waiting to be chosen. */
+  --stage-invite-glow: 0 0 2.7rem 0.6rem color-mix(in srgb, var(--color-accent) 60%, transparent);
+  --stage-ground: radial-gradient(75% 30% at 50% 104%, color-mix(in srgb, var(--color-sunset-orange) 50%, transparent), color-mix(in srgb, var(--color-rose) 30%, transparent) 48%, transparent),
+    linear-gradient(180deg, var(--color-stage-black), var(--color-night-deep) 52%, var(--color-stage-low) 88%, var(--color-stage-floor));
+  /* The dark around the ticket window. */
+  --window-shade: color-mix(in srgb, var(--color-stage-black) 35%, transparent);
+  --stage-title-size: clamp(2.3rem, min(5.2vw, 9.4svh), 4.25rem);
+  --stage-label-size: 0.94rem;
+  --stage-name-size: clamp(2rem, 3.3vw, 3.2rem);
+  --stage-text-size: 1.05rem;
+  --stage-price-size: 1.05rem;
+  /* A moment card's shadow: soft and warm, as if it lies just above the scene. */
+  --moment-shadow: 0 18px 40px -12px color-mix(in srgb, var(--color-ink) 80%, transparent), 0 2px 6px color-mix(in srgb, var(--color-ink) 40%, transparent);
+
   /* Spacing scale. */
+
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
   --space-md: 1rem;
   --space-lg: 2rem;
   --space-xl: 4rem;
 
-  /* How deeply the plaque's corners are cut, and its rim thickness. */
-  --plaque-corner: 0.55em;
-  --plaque-rim: 2px;
+  /* The gate's ticket card on the closed doors, small and always within them (cqw: the gate picture's width). */
+  --gate-card-width: max(7.45rem, min(14.5cqw, 12rem));
+  /* The gate's ticket card's lift off the scene. */
+  --gate-card-lift: drop-shadow(0 4px 5px color-mix(in srgb, var(--color-gate-button-ink) 50%, transparent));
+  /* The inviting glow around the first button, at its quietest and its brightest (also its still glow). */
+  --gate-button-glow-low: drop-shadow(0 0 0.15em color-mix(in srgb, var(--color-sunset-gold) 45%, transparent));
+  --gate-button-glow-high: drop-shadow(0 0 0.6em color-mix(in srgb, var(--color-sunset-gold) 90%, transparent));
+}
+
+/* "Watch it come alive" on a tall window (a phone): below the logo, and the cards small,
+   three to a row (on request, 2026-12-21: larger ones took over the screen). */
+@media (orientation: portrait) {
+  :root {
+    --come-alive-title-top: 11.5svh;
+    --come-alive-title-size: clamp(2.2rem, 10.5vw, 4.25rem);
+    --places-top: 21svh;
+    --choices-bottom: max(6svh, env(safe-area-inset-bottom));
+    --choice-height: clamp(2.75rem, 5.6svh, 4rem);
+    --choice-size: clamp(1rem, 4.3vw, 1.5rem);
+    --stage-title-size: clamp(2.2rem, 9vw, 3.9rem);
+    --stage-label-size: 0.8rem;
+    --stage-text-size: 0.94rem;
+    --stage-price-size: 0.8rem;
+  }
+}
+
+/* The events stage on a phone held sideways: smaller words. */
+@media (orientation: landscape) and (max-height: 30rem) {
+  :root {
+    --stage-name-size: 1.75rem;
+    --stage-text-size: 0.85rem;
+    --stage-price-size: 0.75rem;
+    --stage-label-size: 0.75rem;
+  }
+}
+
+/* The same on a short, wide window: its title and places a little higher, clear of the big screen. */
+@media (orientation: landscape) and (max-height: 45rem) {
+  :root {
+    --come-alive-title-top: 3svh;
+    --places-top: 13svh;
+  }
 }

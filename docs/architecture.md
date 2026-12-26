@@ -26,24 +26,26 @@ Code is split by job. A file belongs to exactly one layer.
 - `src/app/`: layout.tsx, page.tsx, and one folder per extra page.
 - `src/components/chapters/`: one file per chapter.
 - `src/components/scene/`: one 3D object per file. The landing gate is GateStage (one CSS 3D stage,
-  moved as the camera) and its layers GardenView, GateDoor and GateWall. `WalkInStage` is the walk-in's stage over the landing
-  (the dusk over the lawn, the tents picture, the vignette).
-- `src/components/ui/`: Header, TicketButton, ScrollCue, TextCard, QuietButton, PlaqueButton,
+  moved as the camera) and its layers GardenView, GateDoor and GateWall. `KaribuNdaniStage` is laid over
+  the landing after "Walk In" (the video, the stills), built from ExperienceLayer,
+  ExperiencePicture and ExperienceVideo.
+- `src/components/ui/`: Header, TicketButton, ScrollCue, TextCard, GateButton,
   SceneHeadline, CoverFrame, ImageAnchor, BackdropImage, BrandReveal, ActionButton (SoundToggle to come).
 - `src/animations/`: one timeline per chapter, plus scrollEngine and easing. The gate also has
-  gardenSway (the swaying foliage seen through the doorway). The walk-in: walkInFrame, walkInDraw, walkInPlayer, walkInComplete.
+  gardenSway (the swaying foliage seen through the doorway). After "Walk In": videoHandOver, karibuNdaniPlayer, stillsSequence,
+  videoSteady, videoFocus, sunsetLight, sunPainter, skyReader, walkInComplete.
 - `src/hooks/`: useScrollProgress, useReducedMotion, useSectionProgress, useGateOpen,
   useDeviceProfile, useWebGLSupport, usePageVisible, useScrollLock, useEscapeKey, useImagesReady,
-  useGateSequence, useGardenSway, useJourney, useWalkIn.
+  useGateSequence, useGardenSway, useJourney, useKaribuNdani, useLandingLoaded.
 - `src/content/`: copy, events, links (the ticket link), brand (the logo file), gateScene (the two landing pictures and
-  everything measured from them, including the sway regions), gateSequence (every gate timing), and for the walk-in
-  walkIn (WALK_IN_SECONDS, the tents picture's match, the door gap, the path and the dusk).
+  everything measured from them, including the sway regions), gateSequence (every gate timing), and karibuNdani (the
+  walk's aim, the video and the part shown, its trim, the stills and every timing).
 - `src/lib/`: device, WebGL check, gateGeometry and doorLayout (the gate stage's CSS positions),
-  percentBox, gateParts (finds the stage's moving parts), the journey store, walkInView and monotoneCurve.
+  percentBox, gateParts (finds the stage's moving parts), the journey store, walkInView.
 - `src/types/`: shared types.
 - `src/styles/`: tokens.css, globals.css.
-- `public/`: models, textures, images (the landing's two pictures in `images/landing/`), `tour/` (pictures delivered for the
-  walk; only 02-tents-dusk.jpg is used, as delivered), fonts, audio.
+- `public/`: models, textures, images (the landing's two pictures in `images/landing/`), `experience/` (the Karibu ndani
+  video and the two reduced-motion stills, as delivered), fonts, audio.
 - `assets/tour/`: pictures delivered for an earlier Tour (with people). Never served; not used.
 - `docs/`: these notes.
 
@@ -404,3 +406,269 @@ older entries are kept as history only. The old version is in git at commit "che
   `data-gate-part="layer"`. With still pictures, the tents' arrival is a short, position-matched focus-in while the
   camera moves; a true one-shot would need a video or a matching set of frames. The gate cutout and the prototype
   stay in `public/tour/`, unused.
+- 2026-12-17: On request (`karibu-ndani/BUILD_PROMPT.md`) the walk-in was removed (WalkInChapter, WalkInStage,
+  useWalkIn, walkInFrame, walkInDraw, walkInPlayer, walkInView, monotoneCurve, content/walkIn.ts, its tokens,
+  `public/tour/`, START-HERE.md, JourneyScrollCue and the journey's `atEnd`). A backup is on branch
+  `backup/walk-in-attempt`. After the user's OK the pause at the open gate, the brand text and "Walk In" stay;
+  "Walk In" now plays the delivered video. Placement: KaribuNdaniChapter (chapter); KaribuNdaniStage,
+  ExperienceLayer, ExperiencePicture, ExperienceVideo (scene: one layer each); backdropHandover, karibuNdaniPlayer,
+  stillsSequence, blurredCopy (animations); useKaribuNdani, useBackdropHandover, useBlurredCopy, useLandingLoaded
+  (hooks); doorwayMatch (lib); karibuNdani (content); types/karibuNdani. walkInComplete keeps `onWalkInComplete`.
+  Choices: the video's first frame is the backdrop during the pause, so "Walk In" starts the video on the very frame
+  on screen (no jump); the swap from the landing happens as the camera stops, with the first frame laid over the
+  landing's doorway (matched on the ring) and then settling. The stage sits at z-12 between the landing (z-10) and
+  the brand text, which moved from z-10 to z-14 (no visible change on the landing). Nothing scrolls any more, so the
+  journey-wide scroll cue was removed (ScrollCue stays in ui/ for later). The blurred fill behind a portrait frame is
+  a 64 px canvas copy of the video (cheap) rather than a second video. The experience only mounts 1 s after the
+  page's load event, so the landing never waits for it.
+- 2026-12-17 (later): On request, fixes after review. (1) Only one gate: the video's first frame no longer replaces
+  the landing at the pause (it showed a second, different gate); backdropHandover, useBackdropHandover, doorwayMatch
+  and first-frame.jpg, last-frame.jpg and gate-open.jpg were removed. (2) The camera's stop keeps the whole stone
+  ring below the brand text (`standBackEnd` takes the text's lower edge, measured at the click from BrandReveal's
+  `textRef`); on a laptop it never pulls back past the picture's edges (that showed bare colour bands), so the
+  ring's base may run off the bottom instead; the brand title shrank to at most 5.5 rem and sits a little higher
+  so the arch fits on a 16:10 laptop. (3) "Walk In" walks the landing's whole layer (found again by
+  `data-gate-part="layer"`) through the doorway (`animations/walkInPush.ts`, maths in `lib/walkInView.ts`), then
+  the video blends in from 4.75 s; a door edge left in that frame is cropped by drawing the video 6% larger from its
+  right edge. (4) The video holds at 12 s (watched every frame, as `timeupdate` is too coarse). (5) The header is
+  now `chapters/JourneyHeader.tsx` (a journey-wide piece, like the old scroll cue), giving the logo a soft light
+  backing after the landing. (6) Blank page: the gate stayed hidden over its two surround colours while its script
+  waited for both landing pictures (19 MB together) or never ran at all; the dev log shows the page failing to
+  build for a while during the previous change (a missing module), and a load then never hydrates. Now the gate
+  shows once its pictures are ready or after 5 s at the latest (`gateAppearLongestWait`), and a CSS animation
+  shows it after 8 s even without scripts. Reduced motion and a failed video use tents.jpg and arch-tunnel.jpg
+  over the landing. (7) Reduced motion: the garden still now only covers the opening step; behind it the stage is
+  set straight to the same stop (doors open), so the calm version frames the arch below the text too.
+- 2026-12-17: On request the garden behind the gate is now `public/images/landing/grounds-open.webp` (2000 x 1333,
+  the user's picture of the event grounds), replacing garden-open.png, which was removed. It is the same scene as
+  gate-closed: overlaid, the stone rings agree at 0.9349x and (-434, -391.1) (`gardenAlignment`). It has the gate's
+  own open doors painted in it, so (1) the doors' swing now ends at 65 degrees (was 80), measured so each swinging
+  half lands just over its painted one, and (2) `gardenDepth` is 0: those painted doors belong to the wall, and any
+  parallax would slide them out from behind the real doors. No sway regions (nothing near enough to move). "Walk
+  In" aims at the middle of the doorway on the horizon (`walkInAim`, grounds-open pixels).
+- 2026-12-17: On request the doors no longer darken as they swing open (`doorShadeMax` 0, was 0.6), so they stay as
+  bright as in the grounds picture. The shade layer is kept, so a darkening can come back by changing that one value.
+- 2026-12-17: On request "Walk In" now follows the user's clip `public/experience/karibu-ndani-arch.mp4` (11.97 s,
+  1920 x 1080), replacing karibu-ndani.mp4 (still in `karibu-ndani/video/`) and its 4.75 to 12 s part. The clip's
+  first frame is grounds-open itself (matched on 2,834 of 2,839 points), so instead of walking the landing's layer
+  to hide the gate and blending in later, the clip is laid exactly over the landing and plays from its start
+  (`animations/videoHandOver.ts` replaces `walkInPush.ts`; `lib/walkInView.ts` now holds its maths). Its camera
+  was measured frame by frame on the wall (`videoCameraTrack`): still until 0.5 s, then straight in. The landing
+  follows that camera, so it continues the clip's picture round the frame while the frame grows to the screen.
+  On portrait screens the frame first kept its landing size rather than shrinking to show the whole frame (that read
+  as the camera pulling back); since 2026-12-17 it ends across the screen's width, on request (see below). `walkInAim`, `videoTrimScale` and the push and
+  blend timings are gone. The reduced-motion stills stay (they show the same tents and hedge arch).
+- 2026-12-17: On request the walk-in was smoothed. (1) Entrance: the frame's growth now follows the clip's own zoom
+  instead of its own timed ease, which had surged against the clip's acceleration ("bouncy"). (2) The turn: the clip
+  itself stalls, jumps ~50 px in one frame at 5.93 s and lurches right (measured frame to frame). It is used as
+  delivered: the page moves each frame by a measured correction (`animations/videoSteady.ts`, table in
+  `content/karibuNdaniSteady.ts`, its own file as it is long), applied on requestVideoFrameCallback so the correction
+  meets its own frame (a screen-refresh loop where that is missing). A frame the browser skips keeps the previous
+  correction for that one frame. (3) The end: the clip brakes from 8.7 s by its playback rate and stops at 9.7 s,
+  further back than its own end (11 s), so the tunnel entrance is clear. A hidden Browser pane throttles the page, so
+  timing checks were made with it in view.
+- 2026-12-17: The first "Walk In" was shaky and the doors visibly changed. (1) The swinging doors (65 degrees, a
+  little wider than the painted ones) were swapped for the clip's painted doors at "Walk In"; now they fade into the
+  painted doors over the last 0.6 s of their swing (`doorsSettle`), so the landing at rest already is the clip's
+  first frame. (2) The first play warmed the decoder and fetched as it went, and the hand-over followed
+  `currentTime`, which jitters as playback starts. Now the clip is downloaded in full as a local blob
+  (`hooks/useFullyLoadedMedia.ts`), warmed up unseen (`primeVideo`), and the hand-over and the steadying move on
+  each shown frame (`animations/videoFrames.ts`); the frame and the landing are ready-drawn layers while moving and
+  the frame's soft edge is set once. Checked on a first run: every frame shown in order, about 33 ms apart.
+- 2026-12-17: On request, a sunset over the journey. It is drawn as light over the pictures (`SunsetSky` in
+  `components/scene/`, as it spans the landing and the clip; driven by `animations/sunsetLight.ts` through
+  `hooks/useSunset.ts`, data in `content/sunset.ts`), so the delivered pictures and clip stay untouched. It lives in
+  KaribuNdaniChapter, which owns the clip it follows. Its layers have no wrapping element of their own
+  (display: contents): a fixed wrapper made its own isolated group, so the blend modes only mixed the light with
+  itself and it lay milky over the scene.
+- 2026-12-17: On request, the sun always sits behind every object. The pictures are flat, so the open sky was
+  measured from them once (a scratch script, not shipped) and stored as data in `content/skyOutlines.ts`: per-column
+  outlines, the clip's as two hex digits a column to stay small. `lib/skyOutline.ts` is the pure maths (fit, stack,
+  clip path), `animations/sunMask.ts` the per-refresh loop (later the same day replaced by `skyReader.ts` and
+  `sunPainter.ts`, see below). The pictures name their outline with a
+  `data-sky-outline` attribute (`GateWall`, `ExperienceVideo`, `ExperiencePicture`), and each fading layer is tagged
+  `data-experience-part="layer"` so its opacity says whether it shows. The sun and afterglow now sit inside one
+  "light" layer blended by screen as a whole, so one clip path cuts both.
+- 2026-12-17: The sun is painted on a canvas instead of moved as styled elements: a large glowing element moved and
+  masked every frame made the walk skip frames. `lib/sunDrawing.ts` draws it (pure), `animations/sunPainter.ts` runs
+  it each refresh with `animations/skyReader.ts`, which reads where the sky is on screen. Its colours stay in
+  tokens.css (read once; new `--color-sun-low-core` and `--color-afterglow`), its ring shapes are data in
+  `content/sunset.ts`; the old CSS gradient tokens (`--sun-high`, `--sun-low`, `--sunset-afterglow`) are gone.
+- 2026-12-17: On request, the arch tunnel is centred when the walk stops (a glide and 30% enlargement of the frame,
+  `videoArrival.ts`). Replaced the same day, below.
+- 2026-12-17: On request, the walk ends on the clip's own stopping frame, the whole arch tunnel in view, with no
+  transition: `videoArrival.ts` and `arrivalFraming` are gone. (A version that laid arch-tunnel.jpg over the clip's
+  arch and glided it back was built and removed the same day: the user wants no second picture at the end.)
+- 2026-12-17: On request, a phone shows the walk's whole frame: the portrait hand-over ends across the screen's width
+  (it kept the landing's size, which cropped the sides). The sun is placed in that frame's own sky on a portrait screen
+  (`skyReader` returns the scene with the sky depth), so it no longer shows in the blurred band.
+- 2026-12-17: On request, the sun sets toward the bottom right and never drifts left (the diagonal toward the lower
+  left read as setting south-west, then turning back).
+- 2026-12-18: UX fixes on request. (1) The doors: `doorsOpenDegrees` 68 (was 65), measured on the painted doors' inner
+  edges, and `doorShadeMax` 0.36 eased with the swing, the painted doors' own shade (one door from start to finish).
+  (2) The sun is fixed in the scene: `content/clipPan.ts` (data: the clip camera's turn per frame, measured on the far
+  horizon) and `lib/sunPlace.ts` (pure: the sun carried by that turn, then held in the clip's frame); `skyReader` now
+  returns the clip as drawn instead of a scene box; the afterglow follows the sun. The sun path starts in the sky's
+  top-right corner, clear of all text. (3) The walk covers every screen: the blurred copy and its files
+  (`animations/blurredCopy.ts`, `hooks/useBlurredCopy.ts`, the "fill" part and its two tokens) were removed; the
+  video's own box is its whole covering frame, so moving the frame shows real picture, never an edge.
+  `animations/videoFocus.ts` moves the frame once the hand-over ends (a phone's pan along `videoFocusTrack`, the
+  arch's tip kept in view on a wide window: `stoppingArch`), with `lib/smoothTrack.ts` (a Catmull-Rom curve through
+  keys) as its pure helper. Stills keep their subject in view with a `focusX` each. (4) Dusk is soft-light instead of
+  multiply, so highlights are never dimmed. (5) The end card sits low over the path on a phone and low on the left on
+  wider screens; Continue is 48 px. (6) The logo's light pool became a frosted plate plus `--logo-outline`; the brand
+  title lost its dark pool for a warm `--text-shadow-lift`; "Walk In" sits under the doorway; Skip (QuietButton) is
+  44 px with a key hint (`skipKey` in copy); PlaqueButton has `inviting` (a breathing glow, still with reduced
+  motion). (7) The 7 to 8 s haze is in the clip itself, left as delivered.
+- 2026-12-18 (follow-up, on request): the logo is back to its soft light pool (`--logo-backing`); the frosted plate and
+  `--logo-outline` were removed. `videoFocus` now moves the frame on every screen refresh from the clip's running
+  time with a gentle follower, not per video frame (sparse frames while braking made the phone's stop shaky). Short
+  page stalls were also seen in the dev pane at random moments of the stop, whether or not the braking changed the
+  playback rate every refresh, so the braking is unchanged. A "golden" sky layer (`SkyPart`, `--sunset-golden`,
+  `sunsetKeys.golden`) gives the golden-hour light on entering the field.
+- 2026-12-18 (phone stop, on request): the phone's pan (`videoFocusTrack`) and the wide window's slide now finish
+  before the clip brakes, so the frame holds still through the slow-motion stop (a pan gliding under slow-motion
+  frames read as shaking). The light layers were made lighter: the washes in one blended group (`SkyPart` "washes"),
+  idle layers switched off, and `skyReader` caching its picture list (`RELIST_EVERY`).
+- 2026-12-18 (sunset by stages, on request): the even dusk wash is replaced. The sky's own colours get a canvas
+  (`SkyPart` "tint", `animations/skyTintPainter.ts`, drawn by `lib/skyTintDrawing.ts`); it and the sun now share one
+  refresh loop and one sky mask (`animations/skyPainter.ts`, `lib/skyMask.ts`, `lib/skyCanvas.ts`), so the open sky
+  is read and masked once. The evening grade is an SVG filter in `SunsetSky`, laid by `sunsetLight.ts` on the stage
+  (`ExperiencePart` "stage", the KaribuNdaniStage root). Its strengths and the sky's colour stops are content
+  (`content/sunset.ts`, `eveningGrade`, `skyTint`); the colours are tokens (`--color-sky-tint-*`).
+- 2026-12-18 (arch whitening, on request): the sky's colours get their own, wider mask (`SkyFrame.tintSky`,
+  `lib/skyMask.ts` `bleedSky`) while the sun keeps the measured one; the evening grade's filter gains a colour matrix
+  (`SkyPart` "pale") driven from `content/sunset.ts` (`paleDim`, `paleWarm`). Check pictures go in
+  `.claude/arch-check/`, which is not served or shipped.
+- 2026-12-18 (doors, walk-in start, logo glow, hedge top; on request): `components/scene/DoorLift.tsx` lifts the open
+  doors painted in a picture (light laid over it, the pictures untouched); it lives in `GardenView` and in
+  `ExperienceVideo` (the clip's, `ExperiencePart` "lift", moved and let go by `animations/videoHandOver.ts`). The door
+  outlines are content (`paintedOpenDoors` in `content/gateScene.ts`, garden pixels); `lib/polygonClip.ts` places a
+  measured shape over its picture, `lib/gateGeometry.ts` gains `fromGardenPixel`, `lib/walkInView.ts` gains
+  `gardenToVideo` and `cameraTransform`. The doors' shade layer and `doorShadeMax` are removed. The logo's dusk glow is
+  driven by the sunset through a CSS custom property (`--logo-dusk`, set by `sunsetLight.ts`), so the header stays
+  content-free; the hedge-top dusk is a new sky layer (`SkyPart` "shade").
+- 2026-12-19 (into the tunnel and the hero, on request): the walk no longer stops at the arch under the "Karibu
+  ndani" card; `videoPart` plays to the clip's end, and `archMoment` keeps the arch's moment for the sunset (dusk at
+  9.7 s) and the wide window's framing (by 8.7 s). The dive is `animations/tunnelDive.ts` (a transform on the stage,
+  which already carries the evening grade's filter) with `tunnelDive` in `content/karibuNdani.ts`; it calls
+  `onWalkInComplete` mid-push, so the hero dissolves in over the moving tunnel. The journey gains the step "hero" (`enterHero`,
+  called by `onWalkInComplete`); `atEnd`/`markAtEnd` and `holdVideoFocus` are removed as unused. The walk stays
+  mounted under the hero (its phase holds "end"), so nothing behind the hero changes while it fades in. The hero is
+  `components/chapters/HeroChapter.tsx` (fixed, z-15, under the header), with `scene/HeroBackdrop.tsx` (a cover box
+  the photo's exact drawn size, by container query units, so each bulb's glow sits on its bulb) and
+  `scene/Fireflies.tsx`; data in `content/hero.ts`, wording in `copy.hero`, per-item motion in
+  `animations/heroSparkle.ts`, keyframes in `styles/globals.css`, colours in tokens; the photo in
+  `public/images/hero/`. It is a fixed screen for now; scrolling comes with the sections after it.
+- 2026-12-19 (later, on request): the golden lantern-light screen between the tunnel and the hero is removed
+  (`TunnelGlow.tsx`, `--tunnel-glow` and `ExperiencePart` "glow" deleted). The hero now dissolves in over the push and
+  arrives moving forward (`hero-arrive` in `styles/globals.css`), so the change is hardly noticed.
+- 2026-12-19 (the hero's words, on request): no title; one opening line, three moment cards and a private-screenings
+  line. The card is `components/ui/MomentCard.tsx` (content-free: photo, title, line, tilt, delay); the photos and
+  tilts are `heroMoments` in `content/hero.ts`, the wording `copy.hero.moments`, the stagger `heroTimings`. The dim is a
+  token (`--hero-dim`) laid over the backdrop, so the bulbs keep glowing under it.
+- 2026-12-19 (hero rework, on request): the hero photo is the night session (`night-session.webp`), its bulbs and
+  screen measured again in `content/hero.ts`. `HeroBackdrop` holds the photo still and carries the dim itself, with the
+  screen (the same photo cut to the screen with clip-path, brightened) and the bulbs above it; it is mounted from the
+  start (hidden, loaded eagerly) so the handover never shows black. `Fireflies.tsx`, the drift, the arrival zoom and the
+  screen flicker are removed; `heroSparkle.ts` keeps only the twinkles. The private screenings became the fourth
+  `MomentCard` (which gains `accent` and an optional action), with `ActionLink` (new, `components/ui/`, with a "light"
+  surface using `ACTION_ON_LIGHT_CLASS`) and `links.contact` (placeholder). New card photos get new file names, so a
+  browser's cached copy of an old photo is never shown.
+- 2026-12-19 (hero wording and cards, on request): no photo is replaced: five moment cards, all the user's photos
+  (the daytime crowd photo, my own pick, is out). The coloured card frames and photo tone are removed (`accent`,
+  `--moment-paper`, `--moment-tone`); the cards are plain cream again, their pictures arched. The cards lie in one grid
+  on every screen (six columns, each card two, the fourth starting at the second), replacing the phone's sideways row;
+  on a phone `MomentCard` shows only its title and the chapter puts "Talk to us" under the grid. The hero's words are a
+  headline and a story (`copy.hero.headline`, `.story`). The sunset night glow is two tokens
+  (`--night-glow-sky`, `--night-glow-horizon`) meant for every page after the hero; `--hero-shade` is removed.
+- 2026-12-19 (hero cards on a curve, on request): the cards sit on one sideways-scrolling row whose curve is set per
+  card from its distance to the middle (`animations/momentArc.ts`, run by `hooks/useMomentArc.ts`, numbers in
+  `heroArc`). The arched pictures and the 3-then-2 grid are removed (the "curve" asked for was the row, not the
+  pictures). "A night of your own" and its photo are removed on request; "Talk to us" moves under the story with
+  `copy.hero.privateLine`. `chatting-in-camp-chairs.jpg` stays in `public/images/hero/moments/`, unused, in case it
+  is wanted back.
+- 2026-12-19 (hero words, on request): `copy.hero.headline` is now two parts (`lead`, `glow`) so the component can set
+  the promise in the sunset's colours without holding wording; `storyLead` is the "Picture it" label. `ActionLink`
+  gains a third surface, "glow" (`ACTION_GLOW_CLASS`), the warm invitation over a night scene, kept apart from the
+  ticket button's own colour.
+- 2026-12-21 (hero words, on request): `copy.hero.story` is one paragraph split into parts, so its key phrases can be
+  gold (`ui/StoryParagraph.tsx`). `privateLine` became `privateQuestion`, shown before the action in
+  `ui/InviteCard.tsx`. The headline is its own grid row on a wide screen, across both columns.
+- 2026-12-21 ("Watch it come alive", on request): a new chapter, `components/chapters/ComeAliveChapter.tsx` (fixed, z-16,
+  over the hero), with `scene/CrowdBackdrop.tsx`, `scene/ScreenPicture.tsx` (what plays on the big screen; the videos
+  will go there), `ui/GlideBar.tsx` (the places; it replaced `LightString.tsx`, the string of lights, on request the same day) and `ui/ChoiceCard.tsx` (the parts). `scene/Bulbs.tsx` is shared with
+  the hero. Data in `content/comeAlive.ts`, the move's numbers in `content/comeAliveMotion.ts`, wording in
+  `copy.comeAlive`, types in `types/comeAlive.ts`, photos in `public/images/come-alive/`.
+- 2026-12-21 (the scroll begins): the page is locked up to the hero and scrolls from there. The journey gains the step
+  "comeAlive" (`reachComeAlive`; `isPastWalk` covers both it and the hero). The move finds its parts by attributes
+  (`data-leaves`, `data-camera`, `data-big-screen`, `data-arrives`, `data-order`), so sections hold no motion maths. The
+  scrollbar is hidden, as it would nudge the scene when the page unlocks; "Keep scrolling" (`ui/KeepScrolling.tsx`) is the cue.
+- 2026-12-21 (videos on the big screen): `scene/ScreenVideo.tsx` with `hooks/useScreenVideo.ts` plays a choice's video, listed
+  in `choiceVideos` (`content/comeAlive.ts`), files in `public/videos/` served as delivered. A clip names the part of its
+  frame that holds the picture, so a tall phone video fills the wide screen without its black bands. It is only fetched
+  when pressed, starts with sound (silent if the browser refuses), and stops when its section or the tab is left.
+- 2026-12-21 (a video's cover): each clip names its `cover` (`content/comeAlive.ts`), a still in `public/images/come-alive/`.
+  `ScreenVideo` shows it while the video loads and fades back to it at the end, under "Watch again", as the interview
+  itself ends on a nearly black frame. Pressing a choice still starts its video at once: the cover never adds a press.
+  The words on a cover sit at its top, clear of the faces.
+- 2026-12-21 (one connected page, on request; replaces the move and the hidden scrollbar above): the next section comes out
+  of the hero's screen instead of taking its place, the camera only goes forward, and the snap that carried the page
+  through is gone. The page's own scrollbar is `ui/ScrollRail.tsx` with `hooks/useScrollRail.ts`, placed by
+  `chapters/JourneyScrollRail.tsx` from the hero on. It lies over the scene; the browser's own stays hidden, as it would
+  take width and nudge the scene when the page unlocks. `ComeAliveChapter` no longer has `data-camera`; it has `data-edges`.
+- 2026-12-21 (straight into the screen, on request; replaces the growing section just above): the zoom fills the window with
+  the hero's screen, the hero fades off, then the next section appears at full size. `insideScreen`, `--emerging-edge` and
+  `data-edges` are removed.
+- 2026-12-21 (straight row of hero cards on a wide screen, on request): `momentArc.ts` leaves the cards in line from
+  `heroArc.straightFrom` on; phones and tablets keep the curve.
+- 2026-12-22 (the events stage, on request): `chapters/EventsChapter.tsx` (fixed, z-17) with `scene/Spotlight.tsx`,
+  `scene/StagePoster.tsx`, `ui/EventMark.tsx` and `ui/EventDetails.tsx`. The move into it is the hero's, so
+  `heroToScreen.ts` and `useHeroToScreen.ts` became the shared `animations/intoScreen.ts` and `hooks/useIntoScreen.ts`,
+  given the section left, the section reached and a plan. `ComeAliveChapter` has `data-camera`, `data-big-screen` and
+  `data-leaves` for it. A section left behind gets `data-covered` rather than a style, as the middle one is reached by
+  one move and left by another. `journeyStore` has a new step, `events`; each move only speaks of its own two sections.
+- 2026-12-22: the stage's layout and motion are in their own stylesheet, `styles/events-stage.css`: the beam and the
+  posters share sizes and registered properties that Tailwind classes would only obscure. Its colours come from tokens.
+- 2026-12-22 (ticket page within the site, on request): `ui/TicketWindow.tsx` with `hooks/useModal.ts`, a browser
+  `<dialog>`, so focus, Escape and layering are the browser's own. `EventsChapter` places it beside its section, not in it.
+- 2026-12-22 (site sound, on request): state in `lib/soundStore.ts` (as `journeyStore.ts`), played by `lib/soundPlayer.ts`,
+  outside React so it starts within the visitor's own press. `Header` gets one slot at the right for `ui/SoundButton.tsx`.
+- 2026-12-22 ("Reserve your evening", on request): `ui/ReserveButton.tsx` in the header. The wish to go to the events is journey
+  state (`heading` in `lib/journeyStore.ts`), so the walk (starts), the page (`hooks/useWayToEvents.ts` scrolls) and
+  the events stage (lights the next event on sale) each do their own part. `TicketButton` is now only an event's ticket link.
+- 2026-12-22 (simple tickets at the gate, on request): `ui/GateButton.tsx` replaces `PlaqueButton`: a ticket drawn
+  live as SVG, its outlines worked out in `lib/ticketShape.ts`. Ticket pictures, an illustrated ticket and a plain pill
+  were tried first and removed. "Karibu ndani" is anchored to the picture below the handles (`gateButtonTop`); "Step In"
+  stands in the measured way between the doors (`doorOpening`, `lib/doorwaySeat.ts`, `hooks/useDoorwaySeat.ts`).
+- 2026-12-22: The Skip button was removed on request (`ui/QuietButton.tsx` with it). Escape still skips, in the same hooks.
+- 2026-12-22 (one palette, two fonts, one button, on request): fonts are the site's own files in `public/fonts/`, loaded in
+  `app/layout.tsx` with `next/font/local` and named in `tokens.css`. `--color-accent` replaces `--color-ticket`; every main
+  button is built from one shared class in `buttonStyles.ts`.
+- 2026-12-22 (on request): the landing camera frames the open gate again when the window changes shape (`refit` in
+  `animations/gateCamera.ts`, called by `useGateSequence`), so a phone turned sideways shows no bare bands beside it.
+- 2026-12-22 (one title look, on request): `ui/TitleWords.tsx` holds the look of every title; each title in `copy.ts` is a
+  `Title` (its lead, then the words in the sunset's colours), and the heading around it sets only place and size.
+- 2026-12-22 (one zoom through the tunnel, on request): `scrollReady` in `lib/journeyStore.ts` says when the page can be
+  scrolled, set by `animations/walkInComplete.ts` once the hero is in (`heroTimings.scrollAfter`). Measuring the page as the
+  hero began to show stalled the zoom for about 0.25 s, so the scroll lock, the runways, the scrollbar and the way to the
+  events all wait for it. The hero's words and cards are built from the open gate on, unseen and paused.
+- 2026-12-22 (the brand over the open gate, on request): "FILM SUNSET" and its line stay flat, as they were. A title tilted back
+  and one with solid letters were tried and removed the same day; two rows at different depths were
+  previewed and turned down.
+- 2026-12-22 (scrollbar fixed): the handle had turned invisible when `--scroll-handle` became a plain colour while still used as an
+  image; it is now a background colour. The hero's own inner scrollbar, a still grey bar under it on narrow windows, is hidden.
+- 2026-12-22 (a smooth turn and the sun's path, on request; replaces moving the clip on requestVideoFrameCallback): the
+  clip jumps 61 px to the right in one frame at 5.93 s. The video itself used to be moved to cancel that, but a move made
+  from the page can land a refresh after its frame, most of all on a busy computer, and that was seen as the camera
+  shaking. `animations/videoSteady.ts` now draws each frame on a canvas over the clip (3 to 8.2 s) already corrected, by
+  the frame's own timestamp. `lib/clipMove.ts` tells the sky how that frame lies. `content/clipPan.ts` had the same jump in
+  it (58 px back in one step, so the sun drifted right again at the second tent); it now only ever goes one way.
+- 2026-12-26 (the events stage's curtain, on request, after a mock-up): the move into the stage stays `useIntoScreen`; the curtain
+  is its own piece on the same stretch of page (`hooks/useStageCurtain.ts`, `animations/stageCurtain.ts`), so neither knows of
+  the other. The drawing is pure and in `lib/curtainDrawing.ts`; its shape and timing in `content/eventsStage.ts`. The set's look is in its own
+  stylesheet, `styles/stage-curtain.css`, as `events-stage.css` was long already. The pictures in `public/images/events/stage/`
+  are cut from the user's picture (sparkles, beams and light pools evened out); the mock-up page was removed.
+- 2026-12-26: a section is marked covered as soon as the next one is fully opaque, not at the end of the scroll, as the curtain's
+  part of the scroll follows. An event is lit only by a press (`useSpotlight`), no longer by pointing.
+- 2026-12-26: a replaced track moves to `assets/audio/` (not served), and the new one gets its own file name, so no browser plays an old saved copy.

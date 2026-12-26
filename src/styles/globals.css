@@ -2,9 +2,110 @@
 
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./events-stage.css";
+@import "./stage-curtain.css";
 
-/* Scroll cue loop: the dot drifts down the line and fades (docs/animations.md, item 5). */
+/* Scroll cue loop: the dot drifts down the line and fades (docs/animations.md, item 5).
+   Gate fallback: the landing gate is hidden until its pictures are ready, which its script decides. If that script
+   never runs (a failed or very slow load), this shows the gate anyway after 8 s, so the page is never left blank.
+   Button invitation: the "Karibu ndani" button breathes a soft warm glow, slow and calm, so the first click is
+   invited (on request, 2026-12-18); with reduced motion it keeps a still glow instead (GateButton). */
 @theme {
+  --animate-gate-button-invite: gate-button-invite 2.8s ease-in-out infinite;
+
+  @keyframes gate-button-invite {
+    0%,
+    100% {
+      filter: var(--gate-button-glow-low);
+    }
+    50% {
+      filter: var(--gate-button-glow-high);
+    }
+  }
+
+  --animate-gate-appear-fallback: gate-appear-fallback 0.6s ease-out 8s forwards;
+
+  @keyframes gate-appear-fallback {
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* The hero's only motion (on request, 2026-12-19: the photo still, only the lights): each festoon bulb breathes
+     brighter and dimmer at its own pace (HeroBackdrop sets each one's length and offset). Off with reduced motion. */
+  --animate-twinkle: twinkle 3s ease-in-out infinite alternate;
+
+  @keyframes twinkle {
+    from {
+      opacity: 0.3;
+      scale: 0.75;
+    }
+    to {
+      opacity: 1;
+      scale: 1.2;
+    }
+  }
+
+  /* The hero's words and moment cards rise in one after another (each its own delay); with reduced motion they only
+     fade in. */
+  --animate-moment-rise: moment-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+  @keyframes moment-rise {
+    from {
+      opacity: 0;
+      translate: 0 1.5rem;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  /* A new choice coming up on the big screen of "Watch it come alive". */
+  --animate-screen-change: fade-in 0.9s ease-out;
+
+  /* "Keep scrolling": its arrow dips, slowly. */
+  --animate-arrow-dip: arrow-dip 1.8s ease-in-out infinite alternate;
+
+  @keyframes arrow-dip {
+    to {
+      translate: 0 0.3rem;
+    }
+  }
+
+  /* The sound switch while the sound plays (ui/SoundButton.tsx): the drum taps, its waves come and go. */
+  --animate-drum-tap: drum-tap 0.7s ease-in-out infinite alternate;
+  --animate-sound-wave: sound-wave 1.4s ease-out infinite;
+
+  @keyframes drum-tap {
+    from {
+      transform-origin: 22px 42px;
+      transform: none;
+    }
+    to {
+      transform-origin: 22px 42px;
+      transform: scale(1.03, 0.94);
+    }
+  }
+  @keyframes sound-wave {
+    0%,
+    100% {
+      opacity: 0.25;
+    }
+    40% {
+      opacity: 1;
+    }
+  }
+
+  /* The ticket window slides in from its side (ui/TicketWindow.tsx). */
+  --animate-window-in: window-in 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+
+  @keyframes window-in {
+    from {
+      translate: var(--window-from) 0;
+    }
+  }
+
   --animate-scroll-cue: scroll-cue 1.8s ease-in-out infinite;
 
   @keyframes scroll-cue {
@@ -22,22 +123,60 @@
   }
 }
 
-/* The gate plaque's outline: a rectangle with its four corners cut off (depth set by --plaque-corner). */
-@utility plaque-shape {
-  clip-path: polygon(
-    var(--plaque-corner) 0,
-    calc(100% - var(--plaque-corner)) 0,
-    100% var(--plaque-corner),
-    100% calc(100% - var(--plaque-corner)),
-    calc(100% - var(--plaque-corner)) 100%,
-    var(--plaque-corner) 100%,
-    0 calc(100% - var(--plaque-corner)),
-    0 var(--plaque-corner)
-  );
+/* The browser's own scrollbar would appear with the hero and nudge everything sideways, so the page has its own, laid
+   over the scene (ui/ScrollRail.tsx). */
+html {
+  scrollbar-width: none;
+}
+
+/* The page holds still behind an open window (hooks/useModal.ts). */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 body {
   background: var(--color-night);
   color: var(--color-cream);
   font-family: var(--font-body);
+}
+
+/* A section fully covered by the next one is not drawn (animations/intoScreen.ts). Important, because the section itself
+   was made visible by the move that reached it. */
+[data-covered] {
+  visibility: hidden !important;
+}
+
+/* Between two sections (animations/intoScreen.ts): the photos are held as ready-drawn layers. */
+[data-moving] [data-camera] {
+  will-change: transform;
+}
+
+/* The glass bar's blur would be worked out again at every step of the zoom. */
+[data-moving] .backdrop-blur-md {
+  backdrop-filter: none;
+}
+
+[data-moving] .motion-safe\:animate-twinkle {
+  animation-play-state: paused;
+}
+
+/* Reduced motion: the hero's words and moments fade in where they stand, without rising. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-drum-tap,
+  .animate-sound-wave {
+    animation: none;
+  }
+  .animate-moment-rise,
+  dialog[open] {
+    animation-name: fade-in;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }

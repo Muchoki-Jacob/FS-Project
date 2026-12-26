@@ -1,11 +1,15 @@
-// React hook that becomes true once every picture in `sources` has downloaded and decoded, ready to draw at once.
+// React hook that becomes true once every picture in `sources` has downloaded and decoded, ready to draw at once,
+// or after `longestWaitSeconds` at the latest: a slow or failed picture never leaves the page blank.
 import { useEffect, useState } from "react";
 
-export function useImagesReady(sources: readonly string[]): boolean {
+const MS_PER_SECOND = 1000;
+
+export function useImagesReady(sources: readonly string[], longestWaitSeconds: number): boolean {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let current = true;
+    const showAnyway = window.setTimeout(() => setReady(true), longestWaitSeconds * MS_PER_SECOND);
     // A picture that fails to load still counts as settled, so the page is never stuck waiting.
     const settled = sources.map((source) => {
       const image = new Image();
@@ -17,8 +21,9 @@ export function useImagesReady(sources: readonly string[]): boolean {
     });
     return () => {
       current = false;
+      window.clearTimeout(showAnyway);
     };
-  }, [sources]);
+  }, [sources, longestWaitSeconds]);
 
   return ready;
 }

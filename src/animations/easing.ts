@@ -4,6 +4,8 @@
 export const EASE = {
   /** Slow in, slow out: the gate's camera push and other ceremonial moments. */
   ceremonial: "power2.inOut",
+  /** A long move at an even pace, only softened at its ends: never a rush through the middle. */
+  even: "sine.inOut",
   /** Plain soft fades and crossfades. */
   fade: "sine.inOut",
   /** A to-and-fro that never stops sharply, like a branch in a breeze. */
