@@ -12,3 +12,4 @@ EventMark is the button over an event on the stage floor; EventDetails the lit e
 TicketWindow shows the ticket seller's page in a window over the site.
 SoundButton is the site's sound switch. ReserveButton, beside it, takes the visitor to the events.
 TicketButton is an event's own ticket link.
+OpeningScreen: the logo alone on navy while the first pictures load.

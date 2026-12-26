@@ -18,7 +18,7 @@ const UNGRADED = 0.002;
 const STAGE = `[data-experience-part="${"stage" satisfies ExperiencePart}"]`;
 const CHANNELS = ["red", "green", "blue"] as const;
 const DIGITS = 4;
-/** The logo's light pool reads this (components/ui/Header.tsx): 0 pale cream, 1 the warm dusk glow. */
+/** The header's logo reads this (components/ui/Header.tsx): 0 navy letters for the bright day, 1 cream ones from dusk on. */
 export const LOGO_DUSK_PROPERTY = "--logo-dusk";
 
 // Lowers each channel by the pixel's blue (times `dim`), blue by `warm` more: pale things dim and warm, saturated
@@ -56,7 +56,7 @@ export type SunsetLight = {
   progress: () => number;
   /** Glides the sky to `progress` over `seconds`. */
   glideTo: (progress: number, seconds: number) => void;
-  /** Only the logo's glow still changes: once, as the evening comes in the walk `video`, unless stopped before. */
+  /** Only the logo still changes: once, as the evening comes in the walk `video`, unless stopped before. */
   followWithLogo: (video: HTMLVideoElement) => () => void;
   /** Stops any glide (leaving the page). */
   stop: () => void;
@@ -91,11 +91,11 @@ export function createSunsetLight(sky: HTMLElement): SunsetLight {
     const shadeOpacity = valueAt(sunsetKeys.nightfall, state.progress);
     if (shade) gsap.set(shade, { opacity: shadeOpacity, display: shadeOpacity > CLEAR ? "block" : "none" });
     drawGrade();
-    drawLogoGlow();
+    drawLogo();
   };
-  // The logo's pool turns from pale cream to a warm dusk glow, so it never shows as a white patch over the dusk.
+  // The logo's letters turn from navy to cream, so it reads by itself over the dusk.
   // Switched once; the header fades between the two by itself (changing it on every frame made the walk drop frames).
-  const drawLogoGlow = (isDusk = state.progress >= logoTurnsDusk.at) => {
+  const drawLogo = (isDusk = state.progress >= logoTurnsDusk.at) => {
     const dusk = isDusk ? "1" : "0";
     if (dusk === logoDuskShown) return;
     logoDuskShown = dusk;
@@ -128,7 +128,7 @@ export function createSunsetLight(sky: HTMLElement): SunsetLight {
       glide?.kill();
       glide = gsap.to(state, { progress, duration: seconds, ease: EASE.fade, onUpdate: draw });
     },
-    followWithLogo: (video) => whenVideoReaches(video, logoTurnsDusk.inVideo, () => drawLogoGlow(true)),
+    followWithLogo: (video) => whenVideoReaches(video, logoTurnsDusk.inVideo, () => drawLogo(true)),
     stop: () => glide?.kill(),
   };
 }

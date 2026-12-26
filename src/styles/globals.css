@@ -4,10 +4,9 @@
 @import "./tokens.css";
 @import "./events-stage.css";
 @import "./stage-curtain.css";
+@import "./opening-screen.css";
 
 /* Scroll cue loop: the dot drifts down the line and fades (docs/animations.md, item 5).
-   Gate fallback: the landing gate is hidden until its pictures are ready, which its script decides. If that script
-   never runs (a failed or very slow load), this shows the gate anyway after 8 s, so the page is never left blank.
    Button invitation: the "Karibu ndani" button breathes a soft warm glow, slow and calm, so the first click is
    invited (on request, 2026-12-18); with reduced motion it keeps a still glow instead (GateButton). */
 @theme {
@@ -20,14 +19,6 @@
     }
     50% {
       filter: var(--gate-button-glow-high);
-    }
-  }
-
-  --animate-gate-appear-fallback: gate-appear-fallback 0.6s ease-out 8s forwards;
-
-  @keyframes gate-appear-fallback {
-    to {
-      opacity: 1;
     }
   }
 
@@ -63,6 +54,25 @@
 
   /* A new choice coming up on the big screen of "Watch it come alive". */
   --animate-screen-change: fade-in 0.9s ease-out;
+  /* Its pictures (scene/ScreenSlides.tsx): each glides in softly over the last, and drifts closer very slowly, on into the
+     next one's arrival, so nothing ever stops or jumps. Reduced motion: only the fade. */
+  --animate-slide-in: slide-in 1.5s cubic-bezier(0.3, 0, 0.2, 1) both;
+  --animate-slide-drift: slide-drift 8s linear both;
+
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      translate: var(--slide-from, 7%) 0;
+    }
+  }
+  @keyframes slide-drift {
+    from {
+      scale: 1.02;
+    }
+    to {
+      scale: 1.1;
+    }
+  }
 
   /* "Keep scrolling": its arrow dips, slowly. */
   --animate-arrow-dip: arrow-dip 1.8s ease-in-out infinite alternate;
@@ -178,5 +188,15 @@ body {
   }
   to {
     opacity: 1;
+  }
+}
+
+/* Reduced motion: the big screen's pictures only fade. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-slide-in {
+    --slide-from: 0;
+  }
+  .animate-slide-drift {
+    animation: none;
   }
 }

@@ -2,13 +2,14 @@
 // Gate chapter (the landing): a round garden gate at golden hour. "Karibu ndani" pushes the camera in as the doors
 // swing open onto the garden, where the brand appears; "Step In" starts the Karibu ndani video (KaribuNdaniChapter).
 import { useRef } from "react";
+import { brandLogoSunrise } from "@/content/brand";
 import { copy } from "@/content/copy";
 import {
   doorMargin, doorThickness, doorway, gardenAlignment, gardenOpenImage, gateClosedImage, paintedOpenDoors, gateFocus, gateHeadlineAnchor, gateKeepBottomY, gateButtonTop,
   holeMargin, palmGroups, seamGlow, seamOverlap, stoneRing, swayRegions,
 } from "@/content/gateScene";
 import {
-  BRAND_FADE_SECONDS, GATE_APPEAR_SECONDS, GATE_LONGEST_WAIT_SECONDS, REDUCED_MOTION_FADE_SECONDS, TEXT_FADE_SECONDS, WALK_IN_BUTTON_DELAY_SECONDS,
+  BRAND_FADE_SECONDS, GATE_APPEAR_SECONDS, GATE_LONGEST_WAIT_SECONDS, OPENING_SHORTEST_SECONDS, REDUCED_MOTION_FADE_SECONDS, TEXT_FADE_SECONDS, WALK_IN_BUTTON_DELAY_SECONDS,
 } from "@/animations/gateTimeline";
 import { useDeviceProfile } from "@/hooks/useDeviceProfile";
 import { useDoorwaySeat } from "@/hooks/useDoorwaySeat";
@@ -28,6 +29,7 @@ import { CoverFrame } from "@/components/ui/CoverFrame";
 import { DoorwaySeat } from "@/components/ui/DoorwaySeat";
 import { GateButton } from "@/components/ui/GateButton";
 import { ImageAnchor } from "@/components/ui/ImageAnchor";
+import { OpeningScreen } from "@/components/ui/OpeningScreen";
 import { SceneHeadline } from "@/components/ui/SceneHeadline";
 
 const PERCENT = 100;
@@ -48,7 +50,7 @@ const MEASUREMENTS: GateMeasurements = {
 const LAYOUT = layoutGateStage(MEASUREMENTS);
 const DOORWAY = doorwayShareOf(doorway, gateClosedImage);
 const RING = shareBoxOf(stoneRing, gateClosedImage);
-// The garden comes first: nothing is shown until both pictures are ready to draw.
+// The opening screen covers the gate until both pictures are ready to draw.
 const PRELOAD = [gardenOpenImage.src, gateClosedImage.src];
 const [GARDEN_FOCUS_X] = toGardenPixel(gateFocus, doorway, gardenAlignment);
 const [, GARDEN_KEEP_BOTTOM_Y] = toGardenPixel([gateFocus[0], gateKeepBottomY], doorway, gardenAlignment);
@@ -60,7 +62,7 @@ const placeOf = ({ centre: [x, y] }: Pick<Anchor, "centre">) => [(x / gateClosed
 export function GateChapter() {
   const reducedMotion = useReducedMotion();
   const { lowPower } = useDeviceProfile();
-  const ready = useImagesReady(PRELOAD, GATE_LONGEST_WAIT_SECONDS);
+  const ready = useImagesReady(PRELOAD, GATE_LONGEST_WAIT_SECONDS, OPENING_SHORTEST_SECONDS);
   const brandTextRef = useRef<HTMLDivElement>(null);
   const { phase, layerRef, comeIn, walkIn } = useGateSequence({ doorway: DOORWAY, ring: RING, calm: reducedMotion, brandTextRef });
   // The garden sways once the camera has stopped in front of the gate (while it moves, swaying costs smoothness).
@@ -80,14 +82,11 @@ export function GateChapter() {
 
   return (
     <>
+      <OpeningScreen logo={brandLogoSunrise} logoAlt={copy.brandName} gone={ready} fadeSeconds={GATE_APPEAR_SECONDS} />
       {/* The landing's whole view: after "Step In" the walk video is laid over it (animations/walkHandOver.ts). */}
       <div ref={layerRef} data-gate-part="layer" className="fixed inset-0 z-10">
         <div data-gate-part="surround" aria-hidden="true" className="absolute inset-0 bg-(image:--gate-surround)" />
-        <div
-          className={`absolute inset-0 transition-opacity ${ready ? "opacity-100" : "animate-gate-appear-fallback opacity-0"}`}
-          style={{ transitionDuration: `${GATE_APPEAR_SECONDS}s` }}
-          inert={!ready}
-        >
+        <div className="absolute inset-0" inert={!ready}>
           <CoverFrame
             aspectWidth={gateClosedImage.width}
             aspectHeight={gateClosedImage.height}

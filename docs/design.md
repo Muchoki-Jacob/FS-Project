@@ -47,9 +47,11 @@ Two fonts, both free to use (SIL Open Font License, kept beside them in `public/
 - Scene headline: a title like the others, written into
   the sky above the doors.
 - Text card: a soft translucent panel that keeps copy readable over moving scenes.
-- Header: the Film Sunset logo (`public/images/brand/film-sunset-logo-clear.png`, a sun over a crowd above a
-  film strip, with a transparent background) top left, on its own with no card. The ticket button and the sound
-  switch stand at the top right.
+- Header: the Film Sunset logo top left, from the brand's own original (2026-12-26): `film-sunset-logo.svg`, navy and orange, on the bright
+  landing; `film-sunset-logo-night.svg`, its letters and lines in cream, from dusk on (`--logo-dusk`). Nothing behind it (the light pool, seen as
+  a white cloud, was removed on request).
+- The opening screen (2026-12-26, on request): the night logo alone on plain navy, its sun rising inside the arch; simple, after aafa.africa's
+  (navy with a sunset glow and petals was tried first and found too vibrant).
 - Scroll cue: a quiet animated hint that appears when scrolling is needed.
 
 ## Layout
@@ -146,9 +148,7 @@ looking at only: never shipped, copied or traced (some show characters and art t
   `--color-sky-tint-*`, `--sunset-golden`, `--sunset-warm`; the grade's strengths in `content/sunset.ts`). The sun sets
   always down and to the left, never back, behind the second tent, always behind every object, and it stays
   put in the scene as the camera turns. It starts in the sky's top-right corner, clear of all text.
-- After the landing the logo sits on a soft light pool (`--logo-backing`, cream fading out), so it stays readable
-  over darker scenes. As dusk comes in (from about 6.5 s of the walk) it turns into a smaller warm apricot glow
-  (`--logo-backing-dusk`, `--color-logo-dusk-glow`), like lantern light, never a white patch over the dark hedge.
+- As dusk comes in (from 3.2 s of the walk) the logo's letters turn from navy to cream, with nothing behind it.
 - The gate's doors are one door from closed to open: the same warm wood brightness throughout (the open doors painted
   in the pictures are lifted on screen with `--color-door-lift`). At the end of the walk the top of the screen deepens
   into a warm dusk (`--color-dusk-shade`, `--sunset-top-shade`). (2026-12-18: a frosted plate with an outline was tried and removed on request; a softer pool

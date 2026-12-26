@@ -126,11 +126,10 @@ export const eveningGrade = {
 } as const satisfies Record<string, readonly (readonly [number, number])[]>;
 
 /**
- * From this sunset progress the soft light pool behind the logo turns from pale cream to a smaller warm dusk glow (on
- * request, 2026-12-18: the pale pool showed as a white oval over the darkening tents and hedge). `inVideo`: the same
- * moment of the walk video, seconds.
+ * From this sunset progress the logo turns from its navy letters to its cream ones (on request, 2026-12-26, in place of a
+ * light pool behind it). `inVideo`: the same moment of the walk video, seconds.
  */
-export const logoTurnsDusk = { at: 0.6, inVideo: 6 } as const;
+export const logoTurnsDusk = { at: 0.6, inVideo: 3.2 } as const;
 
 /**
  * Reduced motion, or the clip cannot play: the sunset's progress under each still (tents, then the hedge arch),

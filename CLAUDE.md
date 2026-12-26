@@ -92,9 +92,9 @@ website, built as an interactive 3D experience instead of a normal flat 2D site.
   warm. From 10.7 s the hero dissolves in over the moving tunnel (1.4 s); scrolling is set up only after that, so nothing stalls, through
   `onWalkInComplete` (`animations/walkInComplete.ts`). There is no screen of its own between them. Escape goes straight to the hero.
   Reduced motion, or a video that cannot play: `tents.jpg` then `arch-tunnel.jpg` fade in over the landing with the live
-  sunset light (`SunsetSky`, `content/sunset.ts`, only in the open sky measured in `content/skyOutlines.ts`), then the hero. After the landing the logo gets its soft light pool behind it (a frosted plate was
-  tried and removed on request, 2026-12-18); from 6 s of the walk the pool turns, once and by itself, from pale cream to a smaller
-  warm dusk glow, so it never shows as a white patch. The "Karibu ndani" button breathes a soft warm
+  sunset light (`SunsetSky`, `content/sunset.ts`, only in the open sky measured in `content/skyOutlines.ts`), then the hero. The header's logo
+  has nothing behind it (on request, 2026-12-26: no "white cloud"): navy and orange on the bright landing, its letters turning cream, once
+  and by itself, from 3.2 s of the walk, and so on every page after. The "Karibu ndani" button breathes a soft warm
   glow to invite the first click (still with reduced motion); "Step In" stands in the doorway. Later chapters may use
   placeholder 3D objects until their art is given.
 - The hero, through the tunnel (on request 2026-12-19, designed first on the journey mock-up): a night session,
@@ -128,7 +128,8 @@ website, built as an interactive 3D experience instead of a normal flat 2D site.
   down, stopping wherever the visitor stops. The page's own scrollbar, a slim orange handle, shows at the right from the
   hero on. Only a title in words, no instruction line and no scroll cue. Nine places in one glass bar whose orange
   highlight glides to the chosen one (a line of string lights was tried and removed, on request) and
-  six plain name-only cards in the background's navy, the chosen one orange; each shows on the big screen. The
+  six plain name-only cards in the background's navy, the chosen one orange (on request, 2026-12-26: Cinema, Moments, Games, Vendors, Live
+  Performance, Food; Dance was removed); each shows on the big screen as a slideshow of 7 of the user's photos, one gliding softly over the last. The
   videos come from the user one by one: Spotlight plays the NTV interview (`public/videos/spotlight.mp4`, with sound,
   only its picture band shown; its cover, the directors and the host together, shows while it loads and again when it ends); until the others arrive, a photo or "Video coming soon". The two doors (Mombasa, Nairobi) are
   on hold.
@@ -154,8 +155,13 @@ website, built as an interactive 3D experience instead of a normal flat 2D site.
 - The sunset night glow (on request, 2026-12-19) is the look of the hero and of every page after it: night darkness
   from the top and a warm sunset glow (orange into rose) low along the horizon, laid over the page's photo
   (`--night-glow-sky`, `--night-glow-horizon` in tokens), the lights in the photo kept glowing and noticeable.
-- The landing is never left blank: it shows once its pictures are ready, or after 5 s at the latest, and a CSS
-  fallback shows it after 8 s even if the page's scripts never run (a failed or very slow load).
+- The opening screen (on request, 2026-12-26, first shown as a mock-up; it replaced the gate picture's flat grey and green edges): while the
+  gate's pictures load, only the logo (cream letters) on plain navy: it fades in, growing very slightly, as the orange sun rises inside its arch
+  behind the people (`OpeningScreen`, `styles/opening-screen.css`, so it plays before any script). Simple and calm, after aafa.africa's (a sunset
+  glow, petals and a light behind the logo were tried and removed, on request): add nothing to it. It stays at least 2.4 s and until the pictures are ready,
+  30 s at most, then fades onto the gate; if the page's scripts never run it leaves by itself after 31 s. Never let the grey and green show.
+- The logo is drawn shape for shape from the brand's own original PDF (2026-12-26): `film-sunset-logo.svg` (navy and orange, bright scenes) and
+  `film-sunset-logo-night.svg` (cream letters, dark scenes; `film-sunset-logo-sunrise.svg` is the same with its sun rising, for the opening screen). Its dots are square film-strip holes. Never redraw it.
 
 ## Stack
 - Next.js (App Router) + TypeScript
@@ -182,7 +188,7 @@ one job. Before writing code, decide where it belongs using the map below.
   `KaribuNdaniStage.tsx` is laid over the landing after "Walk In": the video and the
   reduced-motion stills, each an `ExperienceVideo` or `ExperiencePicture` in an `ExperienceLayer` (fades; the frame
   covers every screen). The hero's `HeroBackdrop.tsx` (its still photo, dimmed, the big screen bright and the bulbs
-  twinkling above the dim); `CrowdBackdrop.tsx` (the crowd at the big screen), `ScreenPicture.tsx` and `ScreenVideo.tsx` (what shows on it) and
+  twinkling above the dim); `CrowdBackdrop.tsx` (the crowd at the big screen), `ScreenSlides.tsx`, `ScreenVideo.tsx` and `ScreenNote.tsx` (what shows on it: photos, a video, or a note) and
   `Bulbs.tsx` (a photo's twinkling bulbs, shared). The events stage's `Spotlight.tsx`, `StageLamp.tsx`, `StageCurtain.tsx` (cloth, drapes, front edge) and `StagePoster.tsx`.
   No page text and no scroll logic.
   Moving objects get their motion as a prop built in `animations/` (see docs/architecture.md).
@@ -192,7 +198,7 @@ one job. Before writing code, decide where it belongs using the map below.
   the screen, `BackdropImage.tsx`, `BrandReveal.tsx`, `ActionButton.tsx` for a scene's main next step such as
   Continue, `MomentCard.tsx` for a moment of the evening as a photo card that tilts when touched, `TitleWords.tsx` for the words of every title, `StoryParagraph.tsx` for a short story with
   orange key phrases, `InviteCard.tsx` for a question answered by an action, `GlideBar.tsx` for choices in one glass bar with a gliding highlight,
-  `ChoiceCard.tsx` for a plain name-only choice, `KeepScrolling.tsx` for the scroll cue as a button, `ScrollRail.tsx` for the page's own scrollbar, `EventMark.tsx` and `EventDetails.tsx` for an event on the stage, `TicketWindow.tsx` for the seller's ticket page within the site, `SoundButton.tsx` for the sound switch). Reusable and content-free.
+  `ChoiceCard.tsx` for a plain name-only choice, `KeepScrolling.tsx` for the scroll cue as a button, `ScrollRail.tsx` for the page's own scrollbar, `EventMark.tsx` and `EventDetails.tsx` for an event on the stage, `OpeningScreen.tsx` for the logo while the gate loads, `TicketWindow.tsx` for the seller's ticket page within the site, `SoundButton.tsx` for the sound switch). Reusable and content-free.
 - `src/animations/` : all scroll and motion logic. One file per chapter timeline
   (`gateTimeline.ts`, with `gateCamera.ts` for the landing camera's move to its stop in front of the open gate) plus shared
   helpers (`scrollEngine.ts`, `easing.ts`). Ambient motion lives here too (`gardenSway.ts`, the garden's
@@ -213,9 +219,9 @@ one job. Before writing code, decide where it belongs using the map below.
   fallbacks, `useLandingLoaded.ts` for fetching heavy media only after the landing,
   `useFullyLoadedMedia.ts` for downloading the walk video in full before it plays, `useWalkVideo.ts` for the one that suits the screen, `useSunset.ts` for the sunset, `useDoorwaySeat.ts` for the place between the open doors, `useMomentArc.ts` for the hero cards' row,
   `useIntoScreen.ts` for the scroll from one section to the next, `useSpotlight.ts` for the event in the light, `useStageCurtain.ts` for the curtain, `useModal.ts` for a window over the page, `useSiteSound.ts` for the site's sound, `useWayToEvents.ts` for the glide to the events, `useGlidingMark.ts` for the glass bar's highlight, `useScrollRail.ts` for the scrollbar's place and dragging it,
-  `useScreenVideo.ts` for a video on the big screen).
+  `useScreenVideo.ts` for a video on the big screen, `useSlides.ts` for moving through a choice's photos).
 - `src/content/` : all words and data, separate from code (`copy.ts`, `events.ts`,
-  `links.ts` for the ticket link, `brand.ts` for the logo file, `gateScene.ts` for the two gate pictures and everything
+  `links.ts` for the ticket link, `brand.ts` for the logo files, `gateScene.ts` for the two gate pictures and everything
   measured from them, including the sway regions and the palms, `gateSequence.ts` for every gate timing,
   `walkVideos.ts` for the finished walk videos, one for each screen shape, and where each lies on the landing; `karibuNdani.ts` for
   the stills and the timings after "Step In"; `hero.ts` for the
@@ -230,10 +236,11 @@ one job. Before writing code, decide where it belongs using the map below.
   sky lies on screen from the measured outlines, `skyMask.ts` for the open sky as a soft mask, `skyCanvas.ts` for sizing and switching the sky's canvases,
   `sunDrawing.ts` for drawing the sun cut softly to the sky, `skyTintDrawing.ts` for drawing the sky's colours, `polygonClip.ts` for a measured shape placed over its picture (the door lifts), `sunPlace.ts` for where the landing's sun is on screen, `screenZoom.ts` for the zoom into a big screen, `stagePlaces.ts` for where events lie on the stage, `curtainDrawing.ts` for drawing the curtain at any point of its opening, `sectionIds.ts` for the scrolled sections' ids, `soundStore.ts` for whether the site's sound is on, `soundPlayer.ts` for playing it).
 - `src/types/` : shared TypeScript types (`gate.ts`, `karibuNdani.ts` for its phases, `comeAlive.ts` for the choices, `intoScreen.ts` for a move through a big screen, `eventsStage.ts` for the curtain, `sunset.ts` for the sky's layers, a refresh of the sky's painters and the measured pictures).
-- `src/styles/` : `tokens.css` (colours, fonts, spacing), `globals.css`, `events-stage.css` (how the events stage's light and posters move) and `stage-curtain.css` (its curtain, floor, lamp and title).
+- `src/styles/` : `tokens.css` (colours, fonts, spacing), `globals.css`, `events-stage.css` (how the events stage's light and posters move) `stage-curtain.css` (its curtain, floor, lamp and title) and `opening-screen.css` (the opening screen's movement).
 - `public/` : assets, split into `models/`, `textures/`, `images/` (the landing's pictures in
-  `images/landing/`, the hero's photo in `images/hero/`, the crowd's in `images/come-alive/`, the event posters in `images/events/` and the curtain's pieces in `images/events/stage/`, the logo in `images/brand/`), `experience/` (the finished walk videos and the two reduced-motion stills), `videos/` (the big screen's videos),
+  `images/landing/`, the hero's photo in `images/hero/`, the crowd's in `images/come-alive/` and the slideshows' in its `nights/`, the event posters in `images/events/` and the curtain's pieces in `images/events/stage/`, the logo in `images/brand/`), `experience/` (the finished walk videos and the two reduced-motion stills), `videos/` (the big screen's videos),
   `fonts/` (Bebas Neue and DM Sans, with their licences), `audio/`.
+- `assets/logo/` : the soft logo picture used before the original was given. Never served; not used.
 - `assets/tickets/` : the cinema ticket pictures the user gave for the gate's buttons, cut out. Never served; not used.
 - `assets/audio/` : the site's earlier track (2026-12-22), kept in case it is wanted back. Never served; not used.
 - `assets/tour/` : pictures the user delivered for an earlier Tour (with people in them). Never served; not used.

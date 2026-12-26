@@ -100,15 +100,6 @@
      the colours of gate-closed's own top edge (sky) and bottom edge (lawn), so the picture runs on into them. */
   --gate-surround: linear-gradient(to bottom, var(--color-gate-sky-edge) 50%, var(--color-gate-lawn-edge) 50%);
 
-  /* After the landing: a soft light pool behind the logo, so it stays readable over the dark tunnel and dusk (restored
-     as it was, on request, 2026-12-18; a softer pool was tried and lost the pale "ET" against the bright hedge). */
-  --logo-backing: radial-gradient(closest-side, color-mix(in srgb, var(--color-cream) 85%, transparent) 55%, transparent);
-  /* The same pool at dusk (from about 6.5 s of the walk, on request 2026-12-18: the pale pool showed as a white oval
-     over the darkening tents and hedge): warm apricot like lantern light, fainter and tighter, still enough behind
-     the logo's dark letters. The sunset crossfades the two (content/sunset.ts, logoGlowDusk). */
-  --color-logo-dusk-glow: #f2c48e;
-  --logo-backing-dusk: radial-gradient(closest-side, color-mix(in srgb, var(--color-logo-dusk-glow) 72%, transparent) 42%, transparent 92%);
-
   /* The sun and its afterglow are drawn on a canvas from the colour tokens above (rings in content/sunset.ts). */
   /* The low sun's light from the right (soft-light: deepens the gold, never flattens it), fading out across the scene
      so the side away from the sun is left cooler. */

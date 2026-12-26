@@ -2,7 +2,7 @@
 // few steps back from it. (After "Walk In", the Karibu ndani video takes over: see animations/karibuNdaniPlayer.ts.)
 import { gsap } from "gsap";
 import {
-  doorsAjarDegrees, doorsOpenDegrees, gateAppearFade, gateAppearLongestWait, insideTimings, openingTimings, overrunGrace, reducedMotionFade,
+  doorsAjarDegrees, doorsOpenDegrees, gateAppearFade, gateAppearLongestWait, insideTimings, openingShortestStay, openingTimings, overrunGrace, reducedMotionFade,
 } from "@/content/gateSequence";
 import { findGateParts } from "@/lib/gateParts";
 import type { DoorSide } from "@/types/gate";
@@ -15,6 +15,7 @@ export const WALK_IN_BUTTON_DELAY_SECONDS = insideTimings.walkInDelay;
 export const REDUCED_MOTION_FADE_SECONDS = reducedMotionFade;
 export const GATE_APPEAR_SECONDS = gateAppearFade;
 export const GATE_LONGEST_WAIT_SECONDS = gateAppearLongestWait;
+export const OPENING_SHORTEST_SECONDS = openingShortestStay;
 
 const MS_PER_SECOND = 1000;
 /** Doors swing like heavy doors: they start slowly, then glide. */

@@ -132,3 +132,7 @@ Tick items off as they are done.
 - [x] The camera's turn toward the arch without a shake; the sun sets to the south-west, behind the second tent, never drifting
   back (2026-12-22).
 - [x] The walk after "Step In" as one finished, steady video for each screen shape, nothing worked out live (2026-12-26).
+- [x] The opening screen: the logo alone on navy, its sun rising, instead of the grey and green, and the sharp original logo everywhere, with no cloud behind it (2026-12-26).
+- [x] The parts of the night as slideshows on the big screen, six cards, Moments in and Dance out (2026-12-26).
+- [x] The user's own 7 photos for each card (2026-12-26).
+- [ ] Photos of a singer or a guitarist for Live Performance.

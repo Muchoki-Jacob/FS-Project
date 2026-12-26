@@ -678,3 +678,10 @@ older entries are kept as history only. The old version is in git at commit "che
   `karibu-ndani/video/`, the tools in `karibu-ndani/finishing/` (its page is kept as `.txt`, so it is never built or served). Added:
   `content/walkVideos.ts`, `lib/walkFit.ts`, `hooks/useWalkVideo.ts`, `animations/walkHandOver.ts`. Removed: videoHandOver, videoSteady, videoFocus,
   tunnelDive, walkInView, clipMove, smoothTrack, karibuNdaniSteady, clipPan and the clip's sky outlines (all in git at `ce6f9b8`).
+- 2026-12-26: the opening screen is a `ui/` piece shown by `GateChapter`, which knows when its pictures are ready; `useImagesReady` gained a shortest
+  wait. Its movement is in `styles/opening-screen.css`, not `animations/`, because it must play before any script. The logo files are now SVGs made
+  from the original PDF (kept in the brand's Drive, not in the repository); the old picture is in `assets/logo/`.
+- 2026-12-26: on request each part of the night is a slideshow of 7 photos (`partPictures` in `content/comeAlive.ts`), in the order Cinema, Moments,
+  Games, Vendors, Live Performance, Food; Dance is gone. `scene/ScreenSlides.tsx` and `scene/ScreenNote.tsx` replace `scene/ScreenPicture.tsx`,
+  `hooks/useSlides.ts` times them, and only the photo showing, the one just left and the next one are in the page, so 42 photos never load at once.
+  They are `public/images/come-alive/nights/<part>-<number>.jpg`, cropped to the big screen's shape at 1440 px wide.

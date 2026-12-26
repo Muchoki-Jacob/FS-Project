@@ -56,7 +56,7 @@ the sky colour, like time passing from golden hour to dusk.
    connection the video can arrive after it, and a warm-up then would rewind the walk and leave it at the gate (fixed 2026-12-26). `animations/walkHandOver.ts` lays it exactly over the landing (maths in
    `lib/walkFit.ts`), where it fades in over 0.3 s while it is still, then grows to cover the screen from 0.4 to 3.2 s: one transform
    the browser runs by itself. The landing is hidden as soon as it is covered and its sun stops being painted, so the browser has
-   only the video to draw. The logo's glow is switched once, at 6 s, and fades by CSS (changing it on every frame made the walk drop
+   only the video to draw. The logo is switched to its night version once, at 3.2 s, and fades by CSS (changing it on every frame made the walk drop
    frames). At 10.7 s, while the camera is still moving into the tunnel, `onWalkInComplete` brings the hero in over it (1.4 s).
    Escape goes straight to the hero. If the video has not started 8 s after "Step In", or fails, the stills take over.
    Measured on the finished videos: the camera's pace never changes by more than 0.6 px from one frame to the next on the wide one (the
@@ -319,3 +319,12 @@ directly inside the gate layer.
   never back, behind the second tent by about 6.7 s. On a phone it first catches up most of a wide screen's place in the
   scene (`narrowSunCatchUp`), so it stays in view over the tents until it leaves at the lower left (about 5.6 s). The
   steadied frames are drawn on a canvas, never by moving the video.
+
+## The opening screen (2026-12-26, on request)
+- CSS only (`styles/opening-screen.css`): the logo fades in and settles from 95% (1.6 s) while its sun rises inside the arch (1.7 s, from
+  0.55 s, in the logo's own file). It fades (0.9 s, `gateAppearFade`) once both gate pictures are decoded and at least 2.4 s have passed
+  (`openingShortestStay`), 30 s at the latest (`gateAppearLongestWait`). Reduced motion: no movement, only the fade.
+- The logo's light pool (notes above, 2026-12-18) is gone: the header fades from the navy logo to the cream one instead.
+- The big screen's photos (`scene/ScreenSlides.tsx`): each is held 4.8 s (`screenSlides` in `content/comeAliveMotion.ts`), then the next glides in from 7%
+  to the right over 1.5 s while fading in (`--animate-slide-in`), both drifting closer from 1.02 to 1.1 over 8 s (`--animate-slide-drift`). They wait
+  while the section is out of view. Reduced motion: no drift, no gliding, and only a press moves on.

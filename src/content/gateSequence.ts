@@ -62,14 +62,18 @@ export const insideTimings = {
 /** Reduced motion: each step is a short fade instead of movement. */
 export const reducedMotionFade = 0.4;
 
-/** The gate fades in once its pictures are ready. */
-export const gateAppearFade = 0.6;
+/** The opening screen (the logo) fades away onto the gate once its pictures are ready. */
+export const gateAppearFade = 0.9;
+
+/** The opening screen stays at least this long, so the logo is seen even when everything loads at once. */
+export const openingShortestStay = 2.4;
 
 /**
- * The gate never waits longer than this for its pictures: after it, it fades in anyway, and each picture draws as
- * it arrives. (If the page's scripts never run at all, a CSS fallback shows it a little later: see globals.css.)
+ * The opening screen never stays longer than this for the gate's pictures: long, because leaving sooner on a slow
+ * connection shows the picture half drawn over its flat edge colours. After it the gate shows anyway. (If the page's
+ * scripts never run at all, CSS does the same a little later: see styles/opening-screen.css.)
  */
-export const gateAppearLongestWait = 5;
+export const gateAppearLongestWait = 30;
 
 /**
  * GSAP slows timelines down when frames drop, so on a struggling device a step could drag on. Each step is

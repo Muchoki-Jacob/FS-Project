@@ -1,7 +1,7 @@
 // "Watch it come alive", the section after the hero: its photo (the crowd close to the big screen), what is measured in
 // it, and what each choice shows on that screen. Positions are shares (%) of the photo.
 
-import type { ScreenClip } from "@/types/comeAlive";
+import type { ScreenClip, ScreenPhoto } from "@/types/comeAlive";
 
 /** The user's close-up photo, levelled and with one sponsor tag filled in (2026-12-21); nothing else is changed. */
 export const crowdImage = { src: "/images/come-alive/crowd-screen.jpg", width: 2192, height: 1538 } as const;
@@ -23,19 +23,70 @@ export const crowdBulbs: readonly (readonly [number, number])[] = [
 ];
 export const crowdBulbGlow = 2;
 
-const MOMENTS = "/images/hero/moments";
+const NIGHTS = "/images/come-alive/nights";
+/** The photos of one part of the night, `<part>-1.jpg` onward in showing order, from what each shows. */
+const nightPhotos = (part: string, shows: readonly string[]): readonly ScreenPhoto[] => shows.map((alt, index) => ({ src: `${NIGHTS}/${part}-${index + 1}.jpg`, alt }));
 
 /**
- * What each part of the night shows (stand-ins until the user's videos arrive), by its id in `copy.comeAlive.parts`.
- * Cinema shows none of its own: the film already on the screen in the photo. A choice with a video
- * (`choiceVideos`) shows that instead; the other places have only their coming video so far.
+ * The photos each part of the night moves through, 7 each (on request, 2026-12-26), by its id in `copy.comeAlive.parts`: the
+ * user's own, cropped to the screen's shape. Live Performance shows the host and the dancing until there are photos of a
+ * singer or a guitarist. The places have only their videos (`choiceVideos`).
  */
-export const partPictures: Readonly<Record<string, { readonly src: string } | undefined>> = {
-  performance: { src: "/images/come-alive/evening-crowd.jpg" },
-  vendors: { src: `${MOMENTS}/picnic-by-the-tents.jpg` },
-  food: { src: `${MOMENTS}/chatting-in-camp-chairs.jpg` },
-  games: { src: `${MOMENTS}/laughing-on-blankets.jpg` },
-  dance: { src: `${MOMENTS}/relaxing-on-bean-bags.jpg` },
+export const partPictures: Readonly<Record<string, readonly ScreenPhoto[] | undefined>> = {
+  cinema: nightPhotos("cinema", [
+    "guests on hay bales before the big Film Sunset screen",
+    "the film starting as the crowd settles in",
+    "the tents, the crowd and the screen at dusk",
+    "friends watching the screen under string lights",
+    "a film playing in the dark",
+    "the whole lawn watching under the lights",
+    "a couple watching beneath the festoon lights",
+  ]),
+  moments: nightPhotos("moments", [
+    "two friends laughing on the blankets",
+    "a couple wrapped in blankets, smiling",
+    "friends relaxing on cushions",
+    "a couple reading together on the grass",
+    "friends taking a selfie",
+    "a couple on the lawn",
+    "friends posing at the Film Sunset wall",
+  ]),
+  games: nightPhotos("games", [
+    "friends playing Jenga",
+    "a game of darts",
+    "four friends behind a giant connect four",
+    "a guest dropping a piece into connect four",
+    "a guest throwing a bean bag",
+    "giant Jenga on the lawn",
+    "a ring toss",
+  ]),
+  vendors: nightPhotos("vendors", [
+    "patterned clothes on a rail",
+    "fabrics, caps and scarves on a stall",
+    "guests at a busy stall",
+    "two guests in front of the tents",
+    "guests gathered at a stall",
+    "guests signing up at a table",
+    "two people at a book stall at night",
+  ]),
+  performance: nightPhotos("performance", [
+    "the host on the microphone",
+    "the host with two guests on stage",
+    "the host performing with two guests",
+    "the host on the microphone among the crowd",
+    "guests dancing under the lights",
+    "friends dancing on the blankets",
+    "the crowd dancing before the screen",
+  ]),
+  food: nightPhotos("food", [
+    "chicken on the grill",
+    "cupcakes and fresh coconuts",
+    "juices, coffee and samosas",
+    "fresh scones",
+    "the bar team with their drinks",
+    "the ice cream stand",
+    "guests enjoying their food",
+  ]),
 };
 
 /**

@@ -61,3 +61,6 @@ export const glideToEvents = {
   /** Arrived, the curtain open: the spotlight then goes to the next event on sale. */
   lightAfter: 0.5,
 } as const;
+
+/** A choice's pictures on the big screen: how long each is held, seconds, before the next glides in (its movement: --animate-slide-in in globals.css). */
+export const screenSlides = { hold: 4.8 } as const;

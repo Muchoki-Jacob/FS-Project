@@ -15,7 +15,8 @@ import { usePageVisible } from "@/hooks/usePageVisible";
 import { placeAtComeAlive } from "@/lib/journeyStore";
 import { COME_ALIVE_ID, COME_ALIVE_RUNWAY_ID, EVENTS_RUNWAY_ID, HERO_ID } from "@/lib/sectionIds";
 import { CrowdBackdrop } from "@/components/scene/CrowdBackdrop";
-import { ScreenPicture } from "@/components/scene/ScreenPicture";
+import { ScreenNote } from "@/components/scene/ScreenNote";
+import { ScreenSlides } from "@/components/scene/ScreenSlides";
 import { ScreenVideo } from "@/components/scene/ScreenVideo";
 import { ChoiceCard } from "@/components/ui/ChoiceCard";
 import { GlideBar } from "@/components/ui/GlideBar";
@@ -37,6 +38,7 @@ export function ComeAliveChapter() {
   const [touched, setTouched] = useState(false);
   const pageVisible = usePageVisible();
   const video = choiceVideos[chosen];
+  const photos = partPictures[chosen];
   useIntoScreen({ runwayRef, sectionRef, fromId: HERO_ID, plan: heroToScreen, active: reachable, onPlace: placeAtComeAlive });
   const choose = (id: string) => {
     setChosen(id);
@@ -66,11 +68,11 @@ export function ComeAliveChapter() {
             bulbs={bulbs}
             near={touched}
           >
-            {/* Cinema is the film already on the screen in the photo. */}
             {video && (
               <ScreenVideo key={chosen} clip={video} name={nameOf(chosen)} words={text.video} active={here && pageVisible} />
             )}
-            {!video && chosen !== firstChoice && <ScreenPicture key={chosen} picture={partPictures[chosen]} alt="" note={text.videoSoon} />}
+            {photos && <ScreenSlides key={chosen} photos={photos} name={nameOf(chosen)} nextLabel={text.nextPicture} active={here && pageVisible} />}
+            {!video && !photos && <ScreenNote key={chosen} note={text.videoSoon} />}
           </CrowdBackdrop>
         </div>
         <div aria-hidden="true" data-arrives className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-(image:--crowd-shade)" />

@@ -32,8 +32,8 @@ Each step is one chapter, one file in `src/components/chapters/`.
    Scrolling zooms into the big screen while the words and cards slide away sideways.
    Close up it fades off and the next section appears there, as one connected page: free scrolling up and down, with a scrollbar at the right.
 4. "Watch it come alive" (`ComeAliveChapter`, 2026-12-21): choose a place (Spotlight, Samawi Rooftop, Jacaranda Nairobi,
-   Jacaranda Diani, Nairo-Bae, Africa House, Tamarind, Tigoni, AfriClan) or a part of the night (Cinema, Live
-   Performance, Vendors, Food, Games, Dance) and it shows on the big screen. Spotlight plays the NTV interview, with sound; press the
+   Jacaranda Diani, Nairo-Bae, Africa House, Tamarind, Tigoni, AfriClan) or a part of the night (Cinema, Moments,
+   Games, Vendors, Live Performance, Food) and it shows on the big screen; the parts of the night are slideshows, and pressing the screen moves on to the next photo. Spotlight plays the NTV interview, with sound; press the
    screen to pause, a small button for the sound, its cover (the directors and the host together) while it loads and at its end, with "Watch again". The other videos are still to come: until then a
    part shows a photo, or "Video coming soon" where there is none, as for the other places.
 5. Choose your night: the visitor sees the upcoming night and its ticket link.

@@ -112,14 +112,16 @@ export const copy = {
     partsLabel: "Parts of the night",
     parts: [
       { id: "cinema", name: "Cinema" },
-      { id: "performance", name: "Live Performance" },
-      { id: "vendors", name: "Vendors" },
-      { id: "food", name: "Food" },
+      { id: "moments", name: "Moments" },
       { id: "games", name: "Games" },
-      { id: "dance", name: "Dance" },
+      { id: "vendors", name: "Vendors" },
+      { id: "performance", name: "Live Performance" },
+      { id: "food", name: "Food" },
     ],
     /** On the big screen for a choice whose video has not arrived yet. */
     videoSoon: "Video coming soon",
+    /** Read out for the screen while pictures show on it. */
+    nextPicture: "Next picture",
     video: {
       loading: "One moment",
       failed: "This video could not play",
