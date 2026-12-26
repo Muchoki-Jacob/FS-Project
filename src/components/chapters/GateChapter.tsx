@@ -80,7 +80,7 @@ export function GateChapter() {
 
   return (
     <>
-      {/* The landing's whole view: after "Step In" it moves with the clip that takes over (animations/videoHandOver.ts). */}
+      {/* The landing's whole view: after "Step In" the walk video is laid over it (animations/walkHandOver.ts). */}
       <div ref={layerRef} data-gate-part="layer" className="fixed inset-0 z-10">
         <div data-gate-part="surround" aria-hidden="true" className="absolute inset-0 bg-(image:--gate-surround)" />
         <div

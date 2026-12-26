@@ -1,0 +1,233 @@
+// @ts-nocheck
+"use client";
+// TEMPORARY, never shipped: renders the finished walk video frame by frame from the delivered clip (see karibu-ndani/finishing/README.md).
+import { useEffect } from "react";
+import { doorway, gardenAlignment, gateClosedImage, paintedOpenDoors } from "@/content/gateScene";
+import { videoFocusTrack, videoOnGate, tunnelDive } from "./old/karibuNdani";
+import { afterglowShape, eveningGrade, skyEdgeSoftness, skyTint, skyTintShape, sunRings, sunSize, sunsetKeys } from "@/content/sunset";
+import { clipSkyRows, clipSky, pictureSky } from "./old/skyOutlines";
+import { decodeSkyRow, fromPercent, screenSky, skyBetweenRows } from "./old/skyOutline";
+import { bleedSky, drawSkyMask } from "@/lib/skyMask";
+import { drawSun, rgbOf } from "@/lib/sunDrawing";
+import { drawSkyTint } from "@/lib/skyTintDrawing";
+import { valueAt } from "@/animations/sunsetLight";
+
+const sunsetAtClipTime = (t) => Math.min(Math.max((t - 0.5) / 9.2, 0), 1);
+import { gardenToVideo } from "./old/walkInView";
+import { panAt } from "./old/sunPlace";
+import { smoothTrackAt } from "./old/smoothTrack";
+
+const SRV = "http://127.0.0.1:8791/";
+const VW = 1920, VH = 1080, FPS = 60, SRC = 30, LAST = 340;
+const G = videoOnGate;
+const toClip = (x, y) => [(x - G.offset[0]) / G.scale, (y - G.offset[1]) / G.scale];
+const VARIANTS = {
+  wide: { w: 1920, h: 1080, r0: [-49, 0, 2978, 1675], cropW: 1920, grownBy: 3.4, sun: [2460, 225], bitrate: 7_500_000 },
+  mid: { w: 960, h: 1280, r0: [716, -20, 1434, 1912], cropW: 810, grownBy: 3.6, sun: [1900, 150], bitrate: 5_000_000, sunX: [[0, 0.826], [2.5, 0.8], [4.5, 0.7], [6, 0.5], [7.4, 0.24]] },
+  tall: { w: 720, h: 1560, r0: [800, -600, 1266, 2744], cropW: 498.5, grownBy: 3.8, sun: [1927, -130], bitrate: 4_500_000, sunX: [[0, 0.89], [2.5, 0.86], [4.5, 0.74], [6, 0.5], [7.4, 0.2]] },
+};
+const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+const smooth = (x) => { const t = clamp(x, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
+const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const hex = (n) => { const c = new OffscreenCanvas(1, 1).getContext("2d"); c.fillStyle = tok("--color-" + n); const v = parseInt(String(c.fillStyle).slice(1), 16); return [v >> 16, (v >> 8) & 255, v & 255]; };
+
+const FS = `#version 300 es
+precision highp float;
+in vec2 uv; out vec4 o;
+uniform sampler2D A,B,FL,W0,W1,DM,TINT,SUN;
+uniform vec4 F; uniform vec3 M; uniform vec3 C; uniform float s,feather,calm,keep,grown,soften,lift,shade,gold,warm,tintA;
+uniform vec3 expo,lvl; uniform vec3 cRim,cGold,cOr,cRose,cDeep,cNight;
+vec3 clipAt(vec2 p){vec2 q=clamp(p,vec2(.5),vec2(1919.5,1079.5));vec2 f=texture(FL,q/vec2(1920.,1080.)).xy;
+ vec3 a=texture(A,(q-s*f)/vec2(1920.,1080.)).rgb; if(s<=0.)return a; return mix(a,texture(B,(q+(1.-s)*f)/vec2(1920.,1080.)).rgb,s);}
+// The sky painted between the doors has faint upright stripes: even them out, only among pale, near-equal colours.
+vec3 calmed(vec2 p,vec3 c){float pale=smoothstep(.5,.62,c.b)*smoothstep(.0,.05,c.r-c.b); if(pale*calm<=0.)return c; vec3 a=c;float n=1.;
+ for(int k=-14;k<=14;k++){if(k==0)continue;vec2 q=p+vec2(float(k)*17.*sqrt(C.x),0.);if(q.x<0.||q.x>1920.)continue;vec3 d=texture(A,q/vec2(1920.,1080.)).rgb;vec3 e=d-c;float w=exp(-dot(e,e)/.0032);a+=d*w;n+=w;}
+ return mix(c,a/n,pale*calm);}
+vec4 grad(float d,vec4 a,vec4 b,vec4 c){ // premultiplied stops at 0, .5, 1
+ return d<.5?mix(a,b,d*2.):mix(b,c,clamp(d*2.-1.,0.,1.));}
+vec4 pm(vec3 c,float a){return vec4(c*a,a);}
+vec4 over(vec4 t,vec4 b){return t+b*(1.-t.a);}
+vec3 landing(vec2 t){t=clamp(t,.0004,.9996);return mix(texture(W0,t).rgb,texture(W1,t).rgb,grown);}
+vec3 soft(vec3 b,vec3 c){vec3 d=mix(sqrt(b),((16.*b-12.)*b+4.)*b,step(b,vec3(.25)));
+ return mix(b+(2.*c-1.)*(d-b),b-(1.-2.*c)*b*(1.-b),step(c,vec3(.5)));}
+void main(){
+ vec2 q=F.xy+uv*F.zw; vec2 p=(q-M.yz)/M.x;
+ vec2 c0=vec2(960.,540.); vec2 p0=(p-c0-C.yz)/C.x+c0;              // where it was on the first frame
+ vec2 e=min(p,vec2(1920.,1080.)-p); float inside=smoothstep(0.,feather,min(e.x,e.y));
+ vec3 col=vec3(0.); if(inside>0.)col=calmed(p,clipAt(p));
+ if(inside<1.){vec2 g=p0*${G.scale}+vec2(${G.offset[0]}.,${G.offset[1]}); vec2 t=g/vec2(2880.,1920.);
+  vec3 w=landing(t); vec3 edge=t.y<.5?vec3(206.,200.,194.)/255.:LAWN;
+  float past=max(1.-smoothstep(0.,soften,t.y),smoothstep(1.-soften*.5,1.,t.y)); w=mix(w,edge,past); col=mix(w,col,inside);}
+ // The clip has a speckled patch of repeated grass inside the gate, fixed to the wall: the first frame's grass covers it.
+ vec2 gp=smoothstep(vec2(725.,838.),vec2(765.,858.),p0)*(1.-smoothstep(vec2(1165.,896.),vec2(1215.,918.),p0)); float patchy=gp.x*gp.y*grown;
+ if(patchy>0.){vec3 c=texture(W0,(p0*__S__+vec2(__X__,__Y__))/vec2(2880.,1920.)).rgb; col=mix(col,c*vec3(.93,.93,.9),patchy);}
+ float dm=texture(DM,p0/vec2(1920.,1080.)).r*lift; if(any(lessThan(p0,vec2(0.)))||any(greaterThan(p0,vec2(1920.,1080.))))dm=0.;
+ col=mix(col,min(col/(1.-80./255.),1.),dm);
+ vec3 raw=col; col=clamp(vec3(col.r-lvl.y*col.b,col.g-lvl.y*col.b,col.b*(1.-lvl.z)),0.,1.); col=clamp(lvl.x*pow(col,expo),0.,1.);
+ vec4 g=grad(length((uv-vec2(.92,.06))/vec2(1.2,1.15)),pm(cRim,1.),pm(cGold,.85),vec4(0.))*gold;
+ vec4 wa=grad(length((uv-vec2(1.,.45))/vec2(1.1,1.2)),pm(cOr,1.),pm(cRose,.7),vec4(0.))*warm;
+ vec4 L=over(wa,g); if(L.a>.0005)col=mix(col,soft(col,L.rgb/L.a),L.a);
+ float d=length((uv-vec2(.5,.57))/vec2(.75,.26)); vec4 r=grad(d,pm(cOr,.2),pm(cRose,.12),vec4(0.));
+ vec4 k0=pm(cDeep,.82),k1=pm(cNight,.42),k2=pm(cNight,.16),k3=pm(cDeep,.38),k4=pm(cDeep,.72); float y=uv.y;
+ vec4 l=y<.36?mix(k0,k1,y/.36):y<.56?mix(k1,k2,(y-.36)/.2):y<.78?mix(k2,k3,(y-.56)/.22):mix(k3,k4,(y-.78)/.22);
+ vec4 S=over(r,l)*shade; col=S.rgb+col*(1.-S.a);
+ float hot=smoothstep(.2,.62,raw.b)*keep; col=mix(col,vec3(1.,.78,.47)*max(raw.r,raw.g)*.95,hot); // lit lanterns stay warm at night
+ vec4 T=texture(TINT,uv); T.rgb/=max(T.a,.001); col=mix(col,col*T.rgb,T.a*tintA);
+ vec4 U=texture(SUN,uv); vec3 su=U.rgb; col=col+su-col*su;            // premultiplied screen
+ float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453); // a hair of dither: no bands in the sky
+ o=vec4(col+(n-.5)/255.,1.);
+}`;
+const VS = `#version 300 es
+out vec2 uv; void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);uv=vec2(p.x,p.y);gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0.,1.);}`;
+
+async function setup() {
+  const get = async (p) => (await fetch(SRV + p)).arrayBuffer();
+  const [cam, fix, flow] = [new Float32Array(await get("cam.bin")), new Float32Array(await get("fix.bin")), new Float32Array(await get("flow.bin"))];
+  const zAt = (i) => (i >= 1 && i <= LAST ? cam[i * 3] : 0);
+  // The wall's camera, from the first frame (followed on past where it was measured: the pace is even).
+  const wall = [[1, 0, 0]];
+  for (let i = 1; i <= 420; i++) {
+    const j = Math.min(i, 88), [zo, x, y] = wall[i - 1], z = zAt(j);
+    wall.push([zo * (1 + z), x * (1 + z) + cam[j * 3 + 1], y * (1 + z) + cam[j * 3 + 2]]);
+  }
+  const between = (list, at) => { const i = Math.floor(at), u = at - i; return list[i].map((v, k) => v + (list[Math.min(i + 1, list.length - 1)][k] - v) * u); };
+  // The extra push: what the clip's own camera loses as it brakes, then on into the tunnel ever faster.
+  const push = [0];
+  for (let k = 1; k <= 900; k++) {
+    const t = k / FPS, f = t * SRC, clip = SRC * Math.log(1 + zAt(Math.round(clamp(f, 0, 358))));
+    const want = t < 3 ? 0 : 0.34 + 0.81 * clamp((t - 9.1) / 3.3, 0, 1) ** 2;
+    push.push(push[k - 1] + Math.max(want - clip, 0) / FPS * smooth((t - 8.6) / 0.8));
+  }
+  const pans = []; let low = 0;
+  for (let k = 0; k <= 900; k++) { low = Math.min(low, panAt(k / FPS)); pans.push(low); }
+  // Focus, softened over 0.5 s so a phone's view never changes pace suddenly.
+  const focusAt = (t) => { let a = 0, b = 0; for (let j = -30; j <= 30; j++) { const w = Math.exp(-((j / 14) ** 2)); a += w * smoothTrackAt(videoFocusTrack, t + j / 40); b += w; } return a / b; };
+
+  const image = async (src) => createImageBitmap(await (await fetch(src)).blob());
+  const frames = new Map();
+  const frame = async (i) => { i = Math.min(i, LAST); if (!frames.has(i)) { frames.set(i, await image(`${SRV}f/${String(i).padStart(3, "0")}.jpg`)); for (const k of frames.keys()) if (k < i - 2 || k > i + 3) { frames.get(k).close(); frames.delete(k); } } return frames.get(i); };
+
+  const canvas = new OffscreenCanvas(16, 16), gl = canvas.getContext("webgl2", { alpha: false, preserveDrawingBuffer: true });
+  gl.getExtension("EXT_color_buffer_float"); gl.getExtension("OES_texture_float_linear");
+  const lawn = hex("gate-lawn-edge").map((v) => (v / 255).toFixed(4)).join(",");
+  const prog = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS.replace("LAWN", `vec3(${lawn})`).replace("__S__", G.scale.toFixed(4)).replace("__X__", G.offset[0].toFixed(2)).replace("__Y__", G.offset[1].toFixed(2))]]) {
+    const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(sh)); gl.attachShader(prog, sh);
+  }
+  gl.linkProgram(prog); gl.useProgram(prog);
+  const U = (n) => gl.getUniformLocation(prog, n);
+  const tex = {}; ["A", "B", "FL", "W0", "W1", "DM", "TINT", "SUN"].forEach((n, k) => {
+    const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, t);
+    for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+    gl.uniform1i(U(n), k); tex[n] = k;
+  });
+  const load = (n, src, pre = false, mip = false) => { gl.activeTexture(gl.TEXTURE0 + tex[n]); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, pre); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, src); if (mip) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); } };
+  // The landing as it stands open: the gate picture with the clip's first frame (the same scene) over its middle.
+  {
+    const w = new OffscreenCanvas(2880, 1920), x = w.getContext("2d");
+    const f = new OffscreenCanvas(VW, VH), y = f.getContext("2d"); y.drawImage(await frame(0), 0, 0); y.globalCompositeOperation = "destination-in";
+    for (const [x1, y1] of [[VW, 0], [0, VH]]) { const g = y.createLinearGradient(0, 0, x1, y1); g.addColorStop(0, "#0000"); g.addColorStop(0.03, "#000"); g.addColorStop(0.97, "#000"); g.addColorStop(1, "#0000"); y.fillStyle = g; y.fillRect(0, 0, VW, VH); }
+    x.drawImage(await image(gateClosedImage.src), 0, 0, 2880, 1920); x.drawImage(f, G.offset[0], G.offset[1], VW * G.scale, VH * G.scale); load("W0", w, false, true);
+    // The same view once the clip's own sky and grass stand in the gateway (frame 30), laid back where the wall was at first.
+    const [zo, dx, dy] = wall[30], k = G.scale / zo; y.globalCompositeOperation = "copy"; y.drawImage(await frame(30), 0, 0); y.globalCompositeOperation = "destination-in";
+    for (const [x1, y1] of [[VW, 0], [0, VH]]) { const g = y.createLinearGradient(0, 0, x1, y1); g.addColorStop(0, "#0000"); g.addColorStop(0.03, "#000"); g.addColorStop(0.97, "#000"); g.addColorStop(1, "#0000"); y.fillStyle = g; y.fillRect(0, 0, VW, VH); }
+    x.drawImage(f, G.offset[0] + G.scale * (VW / 2 - (VW / 2 + dx) / zo), G.offset[1] + G.scale * (VH / 2 - (VH / 2 + dy) / zo), VW * k, VH * k);
+    const [bx, by, bw, bh] = [950, 540, 1000, 420], px = x.getImageData(bx, by, bw, bh), from = new Uint8ClampedArray(px.data);
+    for (let q = 0; q < bh; q++) for (let c = 0; c < bw; c++) {
+      const o = (q * bw + c) * 4, B = from[o + 2] / 255, R = from[o] / 255; if (B < 0.55 || R < B) continue;
+      let n = 0; const sum = [0, 0, 0];
+      for (let m = -14; m <= 14; m++) { const c2 = c + m * 17; if (c2 < 0 || c2 >= bw) continue; const u = (q * bw + c2) * 4; let d = 0; for (let h = 0; h < 3; h++) d += ((from[u + h] - from[o + h]) / 255) ** 2; const e = Math.exp(-d / 0.0032); n += e; for (let h = 0; h < 3; h++) sum[h] += e * from[u + h]; }
+      for (let h = 0; h < 3; h++) px.data[o + h] = sum[h] / n;
+    }
+    x.putImageData(px, bx, by); load("W1", w, false, true);
+    const d = new OffscreenCanvas(VW, VH), z = d.getContext("2d"); z.fillStyle = "#000"; z.fillRect(0, 0, VW, VH); z.fillStyle = "#fff"; z.filter = "blur(1px)";
+    for (const door of paintedOpenDoors) { z.beginPath(); gardenToVideo(door, doorway, gardenAlignment, G).forEach(([a, b]) => z.lineTo(a, b)); z.fill(); } load("DM", d);
+  }
+  const c3 = (n, t) => gl.uniform3fv(U(n), hex(t).map((v) => v / 255));
+  c3("cRim", "sun-rim"); c3("cGold", "sunset-gold"); c3("cOr", "sunset-orange"); c3("cRose", "rose"); c3("cDeep", "night-deep"); c3("cNight", "night");
+  const ring = (rs) => rs.map(([at, c, a]) => [at, hex(c).join(", "), a]);
+  const [high, lowR, after] = [ring(sunRings.high), ring(sunRings.low), { ...afterglowShape, rings: ring(afterglowShape.rings) }];
+  const stops = skyTint.map((x) => ({ ...x, top: hex(x.top), middle: hex(x.middle), horizon: hex(x.horizon), sun: hex(x.sun) }));
+  const rows = clipSkyRows.map(decodeSkyRow), gateSky = fromPercent(pictureSky.gateClosed);
+  const mk = () => { const c = document.createElement("canvas"); return [c, c.getContext("2d")]; };
+  const [sunC, sunX] = mk(), [tintC, tintX] = mk(), [m1, m1x] = mk(), [m2, m2x] = mk();
+  const mix3 = (a, b, u) => a.map((v, k) => v + (b[k] - v) * u);
+  let flowShown = -1, shown = [-1, -1];
+
+  async function draw(name, t) {
+    const V = VARIANTS[name], { w, h } = V;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; for (const c of [sunC, tintC, m1, m2]) { c.width = w / 2; c.height = h / 2; c.getContext("2d").setTransform(0.5, 0, 0, 0.5, 0, 0); } }
+    gl.viewport(0, 0, w, h);
+    const f = Math.min(t * SRC, LAST), i = Math.floor(f + 1e-6), s = f - i < 0.01 ? 0 : f - i;
+    if (shown[0] !== i) { load("A", await frame(i)); shown[0] = i; } if (s > 0 && shown[1] !== i + 1) { load("B", await frame(i + 1)); shown[1] = i + 1; }
+    if (flowShown !== i) { flowShown = i; const n = 120 * 68 * 2; gl.activeTexture(gl.TEXTURE0 + tex.FL); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, 120, 68, 0, gl.RG, gl.FLOAT, i < LAST ? flow.subarray(i * n, (i + 1) * n) : new Float32Array(n)); }
+    const p = sunsetAtClipTime(t);
+    // The camera: the steadying, just enlarged enough to hide its edges, then the push into the tunnel.
+    const fx = [0, 1].map((k) => fix[i * 2 + k] + (fix[Math.min(i + 1, 358) * 2 + k] - fix[i * 2 + k]) * s);
+    const en = 1 + 0.062 * smooth((t - 2.6) / 3.1), X = Math.exp(push[Math.round(t * FPS)]);
+    const E = [tunnelDive.towards[0] * VW, tunnelDive.towards[1] * VH], c = [VW / 2, VH / 2];
+    const S = en * X, O = [0, 1].map((k) => E[k] + X * (c[k] + en * (fx[k] - c[k]) - E[k]));
+    // The view: from the whole landing to the clip's own frame, one zoom about one point.
+    const a = toClip(V.r0[0], V.r0[1]), w0 = V.r0[2] / G.scale, h0 = V.r0[3] / G.scale, w1 = V.cropW, h1 = w1 * h / w;
+    const g = smooth((t - 0.45) / (V.grownBy - 0.45)), ww = w0 * (w1 / w0) ** g, u = (ww - w1) / (w0 - w1);
+    const left = clamp(focusAt(t) * VW - w1 / 2, 0, VW - w1);
+    const F = [left + (a[0] - left) * u, (VH - h1) / 2 + (a[1] - (VH - h1) / 2) * u, ww, ww * h / w];
+    const W = between(wall, t * SRC);
+    gl.uniform4fv(U("F"), F); gl.uniform3f(U("M"), S, O[0], O[1]); gl.uniform3fv(U("C"), W); gl.uniform1f(U("s"), s);
+    gl.uniform1f(U("feather"), 70 * (1 - g) + 0.01); gl.uniform1f(U("calm"), smooth((t - 0.3) / 0.8) * (1 - smooth((t - 4.6) / 1))); gl.uniform1f(U("grown"), smooth((t - 0.35) / 0.5)); gl.uniform1f(U("soften"), 0.002 + 0.13 * smooth(t / 0.7)); gl.uniform1f(U("keep"), 0.85 * smooth((t - 9) / 1.2)); gl.uniform1f(U("lift"), 1 - smooth((t - 1) / 2.8));
+    const E3 = ["red", "green", "blue"].map((k) => valueAt(eveningGrade[k], p)); gl.uniform3fv(U("expo"), E3);
+    gl.uniform3f(U("lvl"), valueAt(eveningGrade.level, p), valueAt(eveningGrade.paleDim, p), valueAt(eveningGrade.paleWarm, p));
+    gl.uniform1f(U("gold"), valueAt(sunsetKeys.golden, p)); gl.uniform1f(U("warm"), valueAt(sunsetKeys.warm, p)); gl.uniform1f(U("shade"), valueAt(sunsetKeys.nightfall, p));
+    // The open sky on this frame, as the page reads it.
+    const k = w / ww, box = (x, y, bw, bh) => ({ left: (x - F[0]) * k, top: (y - F[1]) * k, width: bw * k, height: bh * k });
+    const at = (x, y) => [0, 1].map((q) => O[q] + S * (W[0] * ([x, y][q] - c[q]) + c[q] + W[1 + q]));
+    const g0 = at(...toClip(0, 0)), gs = S * W[0] / G.scale;
+    const layers = [{ rect: box(g0[0], g0[1], 2880 * gs, 1920 * gs), sky: gateSky }, { rect: box(O[0], O[1], VW * S, VH * S), sky: skyBetweenRows(rows, clipSky.everyFrames, f) }];
+    const depth = screenSky(layers, w, 96), hasSky = Math.max(...depth) >= 1;
+    // The sun: from its place over the gate, down and to the left, held in the scene as the camera turns.
+    const s0 = [(V.sun[0] - V.r0[0]) / V.r0[2], (V.sun[1] - V.r0[1]) / V.r0[3]];
+    const sx = V.sunX ? smoothTrackAt(V.sunX, t) + (s0[0] - V.sunX[0][1]) * (1 - smooth(t / 2.5)) : s0[0] + pans[Math.round(t * FPS)] / VW;
+    const sun = [sx * w, (s0[1] + (0.37 - s0[1]) * p) * h];
+    const look = { x: 0, y: 0, scale: valueAt(sunsetKeys.sunScale, p), glow: valueAt(sunsetKeys.sunGlow, p), low: valueAt(sunsetKeys.sunLow, p), afterglow: valueAt(sunsetKeys.afterglow, p) };
+    let tintA = 0;
+    if (hasSky) {
+      drawSkyMask(m1x, w, h, depth, skyEdgeSoftness * h); drawSkyMask(m2x, w, h, bleedSky(depth, Math.round(skyTintShape.spread * 96), skyTintShape.bleed * h), skyEdgeSoftness * h);
+      // The stone ring stands in front of the sun, though open sky shows both above it and through the gateway.
+      for (const x of [m1x, m2x]) {
+        const oval = (rx, ry) => x.ellipse((g0[0] + 1432 * gs - F[0]) * k, (g0[1] + 1052 * gs - F[1]) * k, rx * gs * k, ry * gs * k, 0, 0, 7);
+        x.save(); x.globalCompositeOperation = "destination-out"; x.filter = `blur(${skyEdgeSoftness * h * 0.15}px)`;
+        x.beginPath(); oval(566, 566); x.closePath(); oval(448, 461); x.fill("evenodd"); x.restore();
+      }
+      drawSun(sunX, w, h, { look, point: sun, radius: sunSize * Math.max(w, h) / 2, high, low: lowR, afterglow: after, sky: m1 });
+      let n = stops.findIndex((x) => x.at > p); const [b0, b1] = n < 0 ? [stops.at(-1), stops.at(-1)] : [stops[n - 1], stops[n]];
+      const q = n < 0 ? 0 : (p - b0.at) / (b1.at - b0.at), v = q * q * (3 - 2 * q); tintA = b0.strength + (b1.strength - b0.strength) * v;
+      drawSkyTint(tintX, w, h, { top: mix3(b0.top, b1.top, v), middle: mix3(b0.middle, b1.middle, v), horizon: mix3(b0.horizon, b1.horizon, v), sun: mix3(b0.sun, b1.sun, v), sunAt: sun, sunReach: skyTintShape.sunReach * Math.max(w, h), middleAt: skyTintShape.middle, horizonY: Math.max(...depth), sky: m2 });
+    } else sunX.clearRect(0, 0, w, h);
+    load("SUN", sunC, true); load("TINT", tintC, true); gl.uniform1f(U("tintA"), tintA);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); const er = gl.getError(); if (er) throw Error("gl " + er);
+    return canvas;
+  }
+  const post = (p, b) => fetch(SRV + p, { method: "POST", body: b });
+  async function still(name, t, scale = 0.5) { const c = await draw(name, t), o = new OffscreenCanvas(c.width * scale, c.height * scale); o.getContext("2d").drawImage(c, 0, 0, o.width, o.height); await post(`still/${name}_${t.toFixed(2)}.jpg`, await o.convertToBlob({ type: "image/jpeg", quality: 0.9 })); }
+  async function encode(name, seconds, hw = "prefer-hardware") {
+    const V = VARIANTS[name], n = Math.round(seconds * FPS), chunks = []; let config = null, bad = null;
+    const enc = new VideoEncoder({ output: (c, m) => { if (m?.decoderConfig) config = m.decoderConfig; const d = new Uint8Array(c.byteLength); c.copyTo(d); chunks.push({ d, key: c.type === "key", ts: c.timestamp }); }, error: (e) => (bad = e) });
+    enc.configure({ codec: "avc1.64002a", width: V.w, height: V.h, framerate: FPS, bitrate: V.bitrate, bitrateMode: "variable", latencyMode: "quality", hardwareAcceleration: hw, avc: { format: "avc" } });
+    for (let k = 0; k < n; k++) {
+      const c = await draw(name, k / FPS), vf = new VideoFrame(c, { timestamp: Math.round(k * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+      enc.encode(vf, { keyFrame: k % 120 === 0 }); vf.close(); window.baked = [name, k + 1, n];
+      while (enc.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 4)); if (bad) throw bad;
+    }
+    await enc.flush(); if (bad) throw bad;
+    const sizes = chunks.map((c) => c.d.length), all = new Blob(chunks.map((c) => c.d));
+    await post(`out/${name}.h264`, all); await post(`out/${name}.json`, JSON.stringify({ w: V.w, h: V.h, fps: FPS, sizes, keys: chunks.flatMap((c, k) => (c.key ? [k] : [])), order: chunks.every((c, k) => !k || c.ts > chunks[k - 1].ts), color: config.colorSpace, avcc: [...new Uint8Array(config.description)] }));
+    return all.size;
+  }
+  return { still, encode, draw };
+}
+
+export default function Bake() {
+  useEffect(() => { setup().then((b) => (window.bake = b), (e) => (window.bakeError = String(e?.stack ?? e))); }, []);
+  return <p>bake</p>;
+}

@@ -1,7 +1,6 @@
 // The sunset over the journey: where the sun sits and sets on screen, how the light changes from golden hour to dusk,
 // and how that follows the walk into the grounds. One number, the sunset's progress (0: golden hour on the landing,
 // 1: dusk at the hedge arch), drives everything; each look below is keyed on it.
-import { archMoment } from "./karibuNdani";
 import type { GlowRing, SkyTintStop } from "@/types/sunset";
 
 /** A point on the screen, in percent of its width and height. */
@@ -19,12 +18,6 @@ export const sunPath: { readonly from: ScreenPoint; readonly to: ScreenPoint } =
   from: { x: 88, y: 8 },
   to: { x: 88, y: 33 },
 };
-
-/**
- * On a narrow screen (a phone) the sun makes up this share of its distance to a wide screen's place in the scene, by
- * this video time (seconds); more or sooner and it would drift to the right for a moment on the way.
- */
-export const narrowSunCatchUp = { share: 0.8, until: 6.2 } as const;
 
 /**
  * How soft the lower edge of the sun's sky is, as a share of the screen's height: the light fades out over this much
@@ -133,16 +126,11 @@ export const eveningGrade = {
 } as const satisfies Record<string, readonly (readonly [number, number])[]>;
 
 /**
- * The soft light pool behind the logo, from pale cream (0) to a smaller warm dusk glow (1), by sunset progress (on
- * request, 2026-12-18: from about 6.5 s the pale pool showed as a white oval over the darkening tents and hedge).
+ * From this sunset progress the soft light pool behind the logo turns from pale cream to a smaller warm dusk glow (on
+ * request, 2026-12-18: the pale pool showed as a white oval over the darkening tents and hedge). `inVideo`: the same
+ * moment of the walk video, seconds.
  */
-export const logoGlowDusk: readonly (readonly [number, number])[] = [[0.6, 0], [0.72, 1]];
-
-/**
- * How the sunset follows the walk: it begins as the clip sets off (0.5 s) and reaches dusk as it comes to rest at the
- * arch (9.7 s, see archMoment), following the clip's own frames, and holds dusk as the walk goes on into the tunnel.
- */
-export const sunsetOnClip = { from: 0.5, to: archMoment.reached } as const;
+export const logoTurnsDusk = { at: 0.6, inVideo: 6 } as const;
 
 /**
  * Reduced motion, or the clip cannot play: the sunset's progress under each still (tents, then the hedge arch),

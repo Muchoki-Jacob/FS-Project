@@ -30,3 +30,13 @@ export function onEachVideoFrame(video: HTMLVideoElement, onFrame: (time: number
     else window.cancelAnimationFrame(request);
   };
 }
+
+/** Calls `onThere` once, when the playing `video` has shown the moment `at` (seconds), unless stopped before. */
+export function whenVideoReaches(video: HTMLVideoElement, at: number, onThere: () => void): () => void {
+  const stop = onEachVideoFrame(video, (time) => {
+    if (time < at) return;
+    stop();
+    onThere();
+  });
+  return stop;
+}

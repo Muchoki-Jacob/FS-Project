@@ -5,7 +5,7 @@
 // stills fade in instead.
 import { useRef } from "react";
 import { copy } from "@/content/copy";
-import { karibuNdaniTimings, karibuNdaniVideo } from "@/content/karibuNdani";
+import { karibuNdaniTimings } from "@/content/karibuNdani";
 import { useFullyLoadedMedia } from "@/hooks/useFullyLoadedMedia";
 import { useSunset } from "@/hooks/useSunset";
 import { SunsetSky } from "@/components/scene/SunsetSky";
@@ -13,6 +13,7 @@ import { useJourney } from "@/hooks/useJourney";
 import { useKaribuNdani } from "@/hooks/useKaribuNdani";
 import { useLandingLoaded } from "@/hooks/useLandingLoaded";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useWalkVideo } from "@/hooks/useWalkVideo";
 import { KaribuNdaniStage } from "@/components/scene/KaribuNdaniStage";
 
 const text = copy.karibuNdani;
@@ -24,16 +25,18 @@ export function KaribuNdaniChapter() {
   // The video is fetched only once the landing has loaded, so the landing is never slowed.
   const warm = useLandingLoaded(karibuNdaniTimings.warmDelay);
   // Downloaded in full first, so even the first play never waits on the network (reduced motion: never needed).
-  const videoSrc = useFullyLoadedMedia(karibuNdaniVideo.src, warm && !calm);
+  // Only the one made for this screen's shape.
+  const walk = useWalkVideo(step !== "gate" && step !== "inside");
+  const videoSrc = useFullyLoadedMedia(walk?.src, warm && !calm);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const { phase, stillIndex, usesStills, skipped } = useKaribuNdani(videoRef, { step, calm, loaded: !!videoSrc });
-  // The sun sets over the whole journey, with the clip: golden hour on the landing, dusk at the arch.
+  const { phase, stillIndex, usesStills, skipped } = useKaribuNdani(videoRef, { step, calm, walk, loaded: !!videoSrc });
+  // Golden hour on the landing; the video then carries the sunset in its own picture.
   const skyRef = useRef<HTMLDivElement>(null);
-  useSunset(skyRef, videoRef, { phase, stillIndex, usesStills, skipped });
+  const lightInVideo = useSunset(skyRef, videoRef, { phase, stillIndex, usesStills, skipped, walk });
 
   return (
     <section aria-label={text.label}>
-      <SunsetSky skyRef={skyRef} />
+      <SunsetSky skyRef={skyRef} gone={lightInVideo} fadeSeconds={karibuNdaniTimings.appear} />
       {(warm || phase !== "hidden") && (
         <KaribuNdaniStage
           phase={phase}
@@ -42,6 +45,7 @@ export function KaribuNdaniChapter() {
           skipped={skipped}
           calm={calm}
           videoRef={videoRef}
+          walk={walk}
           videoSrc={videoSrc}
           labels={LABELS}
         />

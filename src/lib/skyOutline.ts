@@ -8,9 +8,6 @@ export type ScreenRect = { left: number; top: number; width: number; height: num
 /** A picture as drawn: where its pixels lie on screen, and its sky outline (shares of its height, per column). */
 export type SkyLayer = { rect: ScreenRect; sky: readonly number[] };
 
-const HEX = 16;
-const HEX_DIGITS = 2;
-const HEX_MAX = 255;
 const PERCENT = 100;
 // Below this share of the picture's height a column counts as having no sky at all.
 const NO_SKY = 0.005;
@@ -26,22 +23,6 @@ export function fittedRect(box: ScreenRect, width: number, height: number, fit: 
 
 /** A stored outline in percent, as shares. */
 export const fromPercent = (outline: readonly number[]) => outline.map((value) => value / PERCENT);
-
-/** One stored clip row (two hex digits a column), as shares. */
-export function decodeSkyRow(row: string): number[] {
-  const out: number[] = [];
-  for (let at = 0; at < row.length; at += HEX_DIGITS) out.push(parseInt(row.slice(at, at + HEX_DIGITS), HEX) / HEX_MAX);
-  return out;
-}
-
-/** The clip's outline at `frame` (fractional), blended between its two nearest stored rows. */
-export function skyBetweenRows(rows: readonly (readonly number[])[], everyFrames: number, frame: number): number[] {
-  const at = Math.min(Math.max(frame / everyFrames, 0), rows.length - 1);
-  const below = Math.floor(at);
-  const above = Math.min(below + 1, rows.length - 1);
-  const mix = at - below;
-  return rows[below].map((value, column) => value + (rows[above][column] - value) * mix);
-}
 
 // The outline at `share` of the picture's width: read between column centres.
 function skyAcross(sky: readonly number[], share: number): number {

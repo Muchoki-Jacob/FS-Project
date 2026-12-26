@@ -57,7 +57,7 @@ website, built as an interactive 3D experience instead of a normal flat 2D site.
   lawn, tents and a small arch on the horizon). On request (2026-12-17) it replaced the earlier garden picture
   (garden-open.png, with the signpost), which is no longer used. Its own open doors are painted in it; the
   swinging halves end at 68 degrees exactly over them, keeping the closed gate's brightness (on request, 2026-12-18:
-  the painted doors, darker in the picture, are lifted on screen to match, in the clip's first seconds too: `DoorLift`), and the picture moves with the wall (no parallax), so only
+  the painted doors, darker in the picture, are lifted on screen to match: `DoorLift`), and the picture moves with the wall (no parallax), so only
   one pair of doors ever shows. Both pictures are served as delivered. On
   request (2026-12-13) the near-white light painted along the closed doors' seam is softened on screen by
   a wood-coloured overlay on each door half (`seamGlow` in `content/gateScene.ts`); the file is untouched.
@@ -73,54 +73,28 @@ website, built as an interactive 3D experience instead of a normal flat 2D site.
   only ONE gate, the landing's own. The camera stops further back than before, so the whole stone arch sits below
   "FILM SUNSET" and its tagline with clear sky between (measured from the text on each screen; on a laptop the
   picture never pulls back past its edges, only the ring's base may run off the bottom). On request
-  (2026-12-17) "Walk In" plays `public/experience/karibu-ndani-arch.mp4` (the user's clip, replacing the earlier
-  karibu-ndani.mp4) from its start: its first frame IS the open-gate picture, so it is laid exactly over the landing
-  (`videoOnGate`) and fades in over 0.3 s while still. As it walks in through the doorway, past the tents and into
-  the lantern-lit hedge arch, the frame grows to cover the screen (0.5 to 2.3 s of the clip) while the landing
-  around it follows the clip's own measured camera (`videoCameraTrack`), so no edge shows; that growth keeps pace with the clip's own zoom, so the entrance is
-  a soft glide. Through the turn toward the arch (3 to 8.2 s) the clip's own camera stalls, jumps in one frame and
-  lurches right; on request each frame is drawn on a canvas over the clip, already moved by a measured correction (`content/karibuNdaniSteady.ts`; picture and
-  correction as one, 2026-12-22, as a correction made a moment late was seen as shaking), so the path
-  is smooth. By 9.7 s the whole arch and the path into the tunnel are in view; on request (2026-12-19) the walk does
-  not stop there but plays on, unbraked, to the clip's end at the tunnel's mouth (see "Into the tunnel" below). The clip covers every screen, a phone too (on request, 2026-12-18:
-  full screen, no blurred bands): on a narrow screen the frame then pans with the clip's frames to what matters (the
-  way through the doorway, the tents, the arch: `videoFocusTrack`), and on a wide window it slides up by 8.7 s
-  so the arch's tip stays in view (`stoppingArch`, `archMoment`); the arch is framed on every window shape, from the
-  clip's own frame only. As the doors finish opening, the swinging halves fade into the doors
-  painted in the grounds picture, so the landing already is the clip's first frame and "Walk In" changes nothing on
-  screen. The clip is downloaded in full after the landing has loaded and warmed up unseen, so even the first play
-  is smooth. On request (2026-12-17) a sun sits in the top-right sky from the landing on,
-  and sets to the lower left during the walk (south-west, never drifting back, on request, 2026-12-22), following the clip's own frames: golden hour, a deep warm glow as it
-  sinks, then early dusk by the arch. On request (2026-12-18) it changes stage by stage, as a real sunset does, and
-  not evenly over the scene: golden hour (0.5 to 3 s) with a gold light from the sun's side; the sun near the horizon
-  (3 to 6 s), the sky deep amber by the sun, rose above, a first lavender at the top; after sunset (6 to 9.7 s) the
-  top of the sky blue-violet over an orange-pink band where the sun went down. The sky gets its own colours, only in
-  its measured open sky; an evening grade on the clip darkens its dark and middle tones step by step while the
-  brightest stay, so the lanterns, fireflies and the tunnel's glow stand out more as evening comes in. Approaching the
-  arch it stays a warm early dusk, never drifting to white (on request, the same day): the sky's colours reach right
-  up to the hedge and tent tops, the low sun's warm light stays on to the end, and pale things (tent canvas, the
-  clip's own haze) dim and warm while the saturated lights keep their glow (`SunsetSky`,
-  light laid over the pictures and the clip, which stay untouched; `content/sunset.ts`). The sun is always behind everything (on request, the same day):
-  it is drawn only in the open sky, measured in each picture and in every second frame of the clip
-  (`content/skyOutlines.ts`), so the wall, palms, doors, tents and hedge stand in front of it. It starts in the
-  top-right corner of the sky, clear of the headline and the brand title, and sinks straight down while the turn carries it
-  to the left, on screen always down and to the left. On request (2026-12-18) it is fixed in the scene, not on the screen: during the walk it is carried
-  with the clip's own turn (`content/clipPan.ts`, measured on the far horizon), held in the clip's frame once that
-  covers the screen (`lib/sunPlace.ts`), so it never moves backwards against the scenery; it sinks behind the second
-  tent at about 6.7 s, before the arch; dusk is reached at the arch (9.7 s) and holds. On request (2026-12-22) that dusk is the pages' own navy with the sunset left low,
-  as from 4 to 7 in the evening: nothing changes as "Step In" is pressed; from 2.3 s the navy comes down from the top little by
-  little (`nightfall` in `content/sunset.ts`, `--nightfall`), so the walk ends in the same evening as the hero. Into the tunnel (on
-  request, 2026-12-19, replacing the "Karibu ndani" card and Continue that held the walk at the arch): the camera never pauses (on request, 2026-12-22): from 9.75 s, as the clip's own camera brakes, a push into the tunnel's
-  glowing middle takes over at the same pace and keeps speeding up, past the clip's end (`tunnelDive`, `animations/tunnelDive.ts`), and
-  from 10.7 s the tunnel fades out as the hero dissolves in over it (1.4 s); scrolling is set up only after that, so nothing stalls, through `onWalkInComplete`
-  (`animations/walkInComplete.ts`). There is no screen of its own between them: the change should hardly be noticed (a golden
-  screen was tried and removed on request, the same day). Escape goes straight to the hero.
-  Reduced motion, or a video that cannot play: `tents.jpg` then `arch-tunnel.jpg` fade in over the landing, then the
-  hero, without the dive. The video is used as delivered,
-  never rebuilt from pictures. After the landing the logo gets its soft light pool behind it (a frosted plate was
-  tried and removed on request, 2026-12-18); from about 6.5 s of the walk the pool turns from pale cream to a smaller
-  warm dusk glow, so it never shows as a white patch, and over the last second the top of the screen deepens into
-  dusk, so pale sky in the hedge's leaves and the haze over it stop glowing white (on request, 2026-12-18). The "Karibu ndani" button breathes a soft warm
+  (2026-12-26: one seamless movement from "Step In" to the hero, no hitch, no cut across the gate) "Step In" plays one finished
+  video of the walk with everything already in its picture: the steady camera, the gate, the golden light, the sun, nightfall and
+  the push into the tunnel. The browser only plays it: nothing is laid over it, corrected or redrawn while it plays, so never add
+  live effects to the walk; change the video instead (`karibu-ndani/finishing/README.md` says how). It is made from the user's
+  own clip (`karibu-ndani/video/karibu-ndani-arch.mp4`, kept as delivered), whose camera jumped sideways in one frame at the
+  tents (5.97 s), lurched after it and dropped its pace at 9.8 s; its camera now follows one smooth path, at 60 frames a second,
+  and the speckled grass, the blue strip under the arch and the stripes in the sky between the doors are cleaned. There is one for each
+  screen shape (`content/walkVideos.ts`): wide, tablet (3:4) and phone, the narrow ones already following what matters; only the one
+  needed is downloaded, in full, after the landing has loaded, and warmed up unseen. Its first frame is the open-gate landing
+  itself: it is laid exactly over it, fades in over 0.3 s while still, then grows to cover the screen in one plain move
+  (`walkHandOver.ts`), so no edge or cut ever shows.
+  What the walk shows (unchanged): in through the doorway, past the tents, into the lantern-lit hedge arch and its tunnel, never pausing. A sun
+  sits in the top-right sky on the landing (as the doors open it settles where the video has it: `lib/sunPlace.ts`) and sets to the
+  lower left (south-west, never drifting back), always behind everything: the arch, trees, tents and hedge. The light changes stage by
+  stage as a real sunset does: golden hour (0.5 to 3 s), the sun low with an amber and rose sky (3 to 6 s), then early dusk (6 to
+  9.7 s), the pages' own navy coming down from the top with the sunset left low, as from 4 to 7 in the evening, the lanterns standing out
+  warm. From 10.7 s the hero dissolves in over the moving tunnel (1.4 s); scrolling is set up only after that, so nothing stalls, through
+  `onWalkInComplete` (`animations/walkInComplete.ts`). There is no screen of its own between them. Escape goes straight to the hero.
+  Reduced motion, or a video that cannot play: `tents.jpg` then `arch-tunnel.jpg` fade in over the landing with the live
+  sunset light (`SunsetSky`, `content/sunset.ts`, only in the open sky measured in `content/skyOutlines.ts`), then the hero. After the landing the logo gets its soft light pool behind it (a frosted plate was
+  tried and removed on request, 2026-12-18); from 6 s of the walk the pool turns, once and by itself, from pale cream to a smaller
+  warm dusk glow, so it never shows as a white patch. The "Karibu ndani" button breathes a soft warm
   glow to invite the first click (still with reduced motion); "Step In" stands in the doorway. Later chapters may use
   placeholder 3D objects until their art is given.
 - The hero, through the tunnel (on request 2026-12-19, designed first on the journey mock-up): a night session,
@@ -203,8 +177,8 @@ one job. Before writing code, decide where it belongs using the map below.
   range. Chapters hold no raw animation maths.
 - `src/components/scene/` : 3D objects only, one object per file. The landing gate is one CSS 3D stage,
   `GateStage.tsx`, and its layers (`GardenView`, `GateDoor`, `GateWall`, `PalmSway` for the palms' canvases,
-  `DoorLift` for the painted open doors lifted to the closed gate's brightness, in the grounds picture and the clip);
-  moving it is the camera. `SunsetSky.tsx` is the sun and the evening light over the whole journey.
+  `DoorLift` for the painted open doors lifted to the closed gate's brightness, in the grounds picture);
+  moving it is the camera. `SunsetSky.tsx` is the sun on the landing and the evening light over the reduced-motion stills.
   `KaribuNdaniStage.tsx` is laid over the landing after "Walk In": the video and the
   reduced-motion stills, each an `ExperienceVideo` or `ExperiencePicture` in an `ExperienceLayer` (fades; the frame
   covers every screen). The hero's `HeroBackdrop.tsx` (its still photo, dimmed, the big screen bright and the bulbs
@@ -223,16 +197,12 @@ one job. Before writing code, decide where it belongs using the map below.
   (`gateTimeline.ts`, with `gateCamera.ts` for the landing camera's move to its stop in front of the open gate) plus shared
   helpers (`scrollEngine.ts`, `easing.ts`). Ambient motion lives here too (`gardenSway.ts`, the garden's
   swaying foliage; `palmSway.ts` and its GPU program `palmSwayShader.ts`, the palms above the gate's wall).
-  After "Walk In": `videoHandOver.ts` (lays the clip's first frame over the landing and grows it to the screen while
-  the landing follows the clip's camera), `videoSteady.ts` (draws each frame with its correction through the turn), `videoFrames.ts` (a callback for each new frame
-  shown, used by both), `sunsetLight.ts` (the sun's place, the golden and warm light and the evening grade at each point of the sunset),
-  `skyPainter.ts` (each refresh, reads the open sky once and hands it to `skyTintPainter.ts`, the sky's own colours,
-  and `sunPainter.ts`, the sun, both painted on canvases only in the open sky), `skyReader.ts` (where open sky is on screen now, and the clip as drawn),
-  `videoFocus.ts` (once the clip covers the screen, moves its frame to keep what matters in view: a phone's pan, the
-  arch framed; every screen refresh, gently following the clip's running time; both moves are done by 8.7 s, so the
-  frame holds still as the walk goes on into the tunnel),
- `karibuNdaniPlayer.ts` (cues the clip, plays it once
-  it can play through, to its end), `tunnelDive.ts` (the push into the tunnel and its rising light), `stillsSequence.ts`
+  After "Step In": `walkHandOver.ts` (lays the finished walk video over the landing and grows it to the screen in one plain move),
+  `karibuNdaniPlayer.ts` (warms the video up and plays it once it can play through), `videoFrames.ts` (a callback for each new
+  frame, or once at a given moment), `sunsetLight.ts` (the sun's place, the light and the evening grade at each point of the
+  sunset, for the landing and the stills), `skyPainter.ts` (each refresh, reads the open sky once and hands it to `skyTintPainter.ts`,
+  the sky's own colours, and `sunPainter.ts`, the sun; stopped while the video plays), `skyReader.ts` (where open sky is on
+  screen now), `stillsSequence.ts`
   (the stills on a timer), `walkInComplete.ts`
   (`onWalkInComplete`, called as the walk ends: the hero), `momentArc.ts` (the hero cards' sideways-scrolling
   row), `intoScreen.ts` (the scroll into a section's big screen, where the next section appears), `stageCurtain.ts` (the events stage's curtain, opened by the scroll) and `heroSparkle.ts` (each bulb's twinkle, worked out
@@ -241,37 +211,34 @@ one job. Before writing code, decide where it belongs using the map below.
   `useScrollLock.ts`, `useImagesReady.ts`, `useGateSequence.ts` for the gate's steps, `useGardenSway.ts`,
   `usePalmSway.ts`, `useJourney.ts` for the shared journey state, `useKaribuNdani.ts` for the walk, the video and its
   fallbacks, `useLandingLoaded.ts` for fetching heavy media only after the landing,
-  `useFullyLoadedMedia.ts` for downloading the clip in full before it plays, `useSunset.ts` for the sunset, `useDoorwaySeat.ts` for the place between the open doors, `useMomentArc.ts` for the hero cards' row,
+  `useFullyLoadedMedia.ts` for downloading the walk video in full before it plays, `useWalkVideo.ts` for the one that suits the screen, `useSunset.ts` for the sunset, `useDoorwaySeat.ts` for the place between the open doors, `useMomentArc.ts` for the hero cards' row,
   `useIntoScreen.ts` for the scroll from one section to the next, `useSpotlight.ts` for the event in the light, `useStageCurtain.ts` for the curtain, `useModal.ts` for a window over the page, `useSiteSound.ts` for the site's sound, `useWayToEvents.ts` for the glide to the events, `useGlidingMark.ts` for the glass bar's highlight, `useScrollRail.ts` for the scrollbar's place and dragging it,
   `useScreenVideo.ts` for a video on the big screen).
 - `src/content/` : all words and data, separate from code (`copy.ts`, `events.ts`,
   `links.ts` for the ticket link, `brand.ts` for the logo file, `gateScene.ts` for the two gate pictures and everything
   measured from them, including the sway regions and the palms, `gateSequence.ts` for every gate timing,
-  `karibuNdani.ts` for the experience after "Walk In": the clip, where its first frame lies on the landing, its camera, the part shown,
-  the stills, what a narrow screen follows, the arch, the dive into the tunnel, and every timing; `hero.ts` for the
+  `walkVideos.ts` for the finished walk videos, one for each screen shape, and where each lies on the landing; `karibuNdani.ts` for
+  the stills and the timings after "Step In"; `hero.ts` for the
   hero's photo, its bulbs and screen measured in it, the twinkle's numbers and the moment cards' photos and tilts; `comeAlive.ts` for the crowd photo, its screen and bulbs, and
-  `comeAliveMotion.ts` for the scroll into it and on to the events stage; `eventsStage.ts` for the stage's curtain; `karibuNdaniSteady.ts`
-  for the clip's per-frame steadying correction, `clipPan.ts` for the clip camera's turn as the far horizon moves,
-  `sunset.ts` for the sun's
+  `comeAliveMotion.ts` for the scroll into it and on to the events stage; `eventsStage.ts` for the stage's curtain; `sunset.ts` for the sun's
   path and the light from golden hour to dusk, `skyOutlines.ts` for the open sky measured in the landing picture, the
-  stills and the clip; `sound.ts` for the site's sound).
+  stills; `sound.ts` for the site's sound).
 - `src/lib/` : small pure helpers (`device.ts`, `webgl.ts`, `glProgram.ts` for compiling a WebGL2 program,
   `gateGeometry.ts` and `doorLayout.ts` for the gate stage's CSS positions, `gateCamera.ts` for where the
   camera stops in front of the open gate, `percentBox.ts`, `gateParts.ts`, `journeyStore.ts` for the shared journey
-  state, `walkInView.ts` for the walk's maths: where the clip's frame lies on the landing and on the screen, its
-  camera at a moment, and the moves that keep the clip and the landing as one picture, `doorwaySeat.ts` for where a card stands between the open doors, `ticketShape.ts` for the outlines of the gate's ticket, `skyOutline.ts` for where open
+  state, `walkFit.ts` for which walk video suits a screen and how it lies on the landing, `doorwaySeat.ts` for where a card stands between the open doors, `ticketShape.ts` for the outlines of the gate's ticket, `skyOutline.ts` for where open
   sky lies on screen from the measured outlines, `skyMask.ts` for the open sky as a soft mask, `skyCanvas.ts` for sizing and switching the sky's canvases,
-  `sunDrawing.ts` for drawing the sun cut softly to the sky, `skyTintDrawing.ts` for drawing the sky's colours, `polygonClip.ts` for a measured shape placed over its picture (the door lifts), `clipMove.ts` for how the steadied frame lies now, shared with the sky, `sunPlace.ts` for where the sun is on screen (held in the
-  clip's frame as its camera turns), `smoothTrack.ts` for a value on a smooth curve through keyed points, `screenZoom.ts` for the zoom into a big screen, `stagePlaces.ts` for where events lie on the stage, `curtainDrawing.ts` for drawing the curtain at any point of its opening, `sectionIds.ts` for the scrolled sections' ids, `soundStore.ts` for whether the site's sound is on, `soundPlayer.ts` for playing it).
+  `sunDrawing.ts` for drawing the sun cut softly to the sky, `skyTintDrawing.ts` for drawing the sky's colours, `polygonClip.ts` for a measured shape placed over its picture (the door lifts), `sunPlace.ts` for where the landing's sun is on screen, `screenZoom.ts` for the zoom into a big screen, `stagePlaces.ts` for where events lie on the stage, `curtainDrawing.ts` for drawing the curtain at any point of its opening, `sectionIds.ts` for the scrolled sections' ids, `soundStore.ts` for whether the site's sound is on, `soundPlayer.ts` for playing it).
 - `src/types/` : shared TypeScript types (`gate.ts`, `karibuNdani.ts` for its phases, `comeAlive.ts` for the choices, `intoScreen.ts` for a move through a big screen, `eventsStage.ts` for the curtain, `sunset.ts` for the sky's layers, a refresh of the sky's painters and the measured pictures).
 - `src/styles/` : `tokens.css` (colours, fonts, spacing), `globals.css`, `events-stage.css` (how the events stage's light and posters move) and `stage-curtain.css` (its curtain, floor, lamp and title).
 - `public/` : assets, split into `models/`, `textures/`, `images/` (the landing's pictures in
-  `images/landing/`, the hero's photo in `images/hero/`, the crowd's in `images/come-alive/`, the event posters in `images/events/` and the curtain's pieces in `images/events/stage/`, the logo in `images/brand/`), `experience/` (the Karibu ndani video and the two reduced-motion stills, served as delivered), `videos/` (the big screen's videos),
+  `images/landing/`, the hero's photo in `images/hero/`, the crowd's in `images/come-alive/`, the event posters in `images/events/` and the curtain's pieces in `images/events/stage/`, the logo in `images/brand/`), `experience/` (the finished walk videos and the two reduced-motion stills), `videos/` (the big screen's videos),
   `fonts/` (Bebas Neue and DM Sans, with their licences), `audio/`.
 - `assets/tickets/` : the cinema ticket pictures the user gave for the gate's buttons, cut out. Never served; not used.
 - `assets/audio/` : the site's earlier track (2026-12-22), kept in case it is wanted back. Never served; not used.
 - `assets/tour/` : pictures the user delivered for an earlier Tour (with people in them). Never served; not used.
-- `karibu-ndani/` : the delivered brief (`BUILD_PROMPT.md`) and its source files. Not served.
+- `karibu-ndani/` : the delivered brief (`BUILD_PROMPT.md`) and its source files, the user's original walk clip among them (`video/`), and
+  `finishing/`, the tools that make the finished walk videos from it. Not served.
 - `docs/` : project notes (see Read first); `docs/style-references/` holds the style pictures (reference only, never shipped).
 
 ### Where new work goes

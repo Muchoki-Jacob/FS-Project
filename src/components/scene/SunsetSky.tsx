@@ -6,7 +6,12 @@
 import type { RefObject } from "react";
 import type { SkyPart } from "@/types/sunset";
 
-type SunsetSkyProps = { skyRef: RefObject<HTMLDivElement | null> };
+type SunsetSkyProps = {
+  skyRef: RefObject<HTMLDivElement | null>;
+  /** The walk video has the sun in its own picture: this one fades away as the video fades in. */
+  gone: boolean;
+  fadeSeconds: number;
+};
 
 const part = (name: SkyPart) => ({ "data-sky-part": name });
 const LAYER = "pointer-events-none fixed inset-0 z-13";
@@ -17,7 +22,7 @@ const UNCHANGED = "1";
 const NO_OFFSET = "0";
 const IDENTITY_MATRIX = "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0";
 
-export function SunsetSky({ skyRef }: SunsetSkyProps) {
+export function SunsetSky({ skyRef, gone, fadeSeconds }: SunsetSkyProps) {
   return (
     // The wrapper adds no layer of its own (display: contents), so each part blends straight onto the scene at z-13:
     // over the landing (10) and the clip (12), under the brand text (14), the card (16) and the header (20).
@@ -35,7 +40,11 @@ export function SunsetSky({ skyRef }: SunsetSkyProps) {
       {/* The sky's own colours, multiplied over the open sky only (animations/skyTintPainter.ts). */}
       <canvas {...part("tint")} className={`${LAYER} hidden size-full mix-blend-multiply`} />
       {/* The sun and its afterglow, painted on a canvas only in the open sky (animations/sunPainter.ts). */}
-      <canvas {...part("light")} className={`${LAYER} hidden size-full mix-blend-screen`} />
+      <canvas
+        {...part("light")}
+        className={`${LAYER} hidden size-full mix-blend-screen transition-[opacity,visibility] ${gone ? "invisible opacity-0" : ""}`}
+        style={{ transitionDuration: `${fadeSeconds}s` }}
+      />
       {/* The evening grade (content/sunset.ts, eveningGrade): first pale things are dimmed and warmed by their blue,
           sparing the saturated lights; then each channel is raised to a power, so dark and middle tones darken and the
           brightest light stays. In sRGB, as the clip's own colours are. */}

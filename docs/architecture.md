@@ -32,20 +32,19 @@ Code is split by job. A file belongs to exactly one layer.
 - `src/components/ui/`: Header, TicketButton, ScrollCue, TextCard, GateButton,
   SceneHeadline, CoverFrame, ImageAnchor, BackdropImage, BrandReveal, ActionButton (SoundToggle to come).
 - `src/animations/`: one timeline per chapter, plus scrollEngine and easing. The gate also has
-  gardenSway (the swaying foliage seen through the doorway). After "Walk In": videoHandOver, karibuNdaniPlayer, stillsSequence,
-  videoSteady, videoFocus, sunsetLight, sunPainter, skyReader, walkInComplete.
+  gardenSway (the swaying foliage seen through the doorway). After "Step In": walkHandOver, karibuNdaniPlayer, stillsSequence, videoFrames, sunsetLight, sunPainter, skyReader, walkInComplete.
 - `src/hooks/`: useScrollProgress, useReducedMotion, useSectionProgress, useGateOpen,
   useDeviceProfile, useWebGLSupport, usePageVisible, useScrollLock, useEscapeKey, useImagesReady,
   useGateSequence, useGardenSway, useJourney, useKaribuNdani, useLandingLoaded.
 - `src/content/`: copy, events, links (the ticket link), brand (the logo file), gateScene (the two landing pictures and
-  everything measured from them, including the sway regions), gateSequence (every gate timing), and karibuNdani (the
-  walk's aim, the video and the part shown, its trim, the stills and every timing).
+  everything measured from them, including the sway regions), gateSequence (every gate timing), walkVideos (the finished
+  walk videos) and karibuNdani (the stills and every timing).
 - `src/lib/`: device, WebGL check, gateGeometry and doorLayout (the gate stage's CSS positions),
-  percentBox, gateParts (finds the stage's moving parts), the journey store, walkInView.
+  percentBox, gateParts (finds the stage's moving parts), the journey store, walkFit.
 - `src/types/`: shared types.
 - `src/styles/`: tokens.css, globals.css.
-- `public/`: models, textures, images (the landing's two pictures in `images/landing/`), `experience/` (the Karibu ndani
-  video and the two reduced-motion stills, as delivered), fonts, audio.
+- `public/`: models, textures, images (the landing's two pictures in `images/landing/`), `experience/` (the finished
+  walk videos and the two reduced-motion stills), fonts, audio.
 - `assets/tour/`: pictures delivered for an earlier Tour (with people). Never served; not used.
 - `docs/`: these notes.
 
@@ -672,3 +671,10 @@ older entries are kept as history only. The old version is in git at commit "che
 - 2026-12-26: a section is marked covered as soon as the next one is fully opaque, not at the end of the scroll, as the curtain's
   part of the scroll follows. An event is lit only by a press (`useSpotlight`), no longer by pointing.
 - 2026-12-26: a replaced track moves to `assets/audio/` (not served), and the new one gets its own file name, so no browser plays an old saved copy.
+- 2026-12-26: the demo is hosted on Vercel's free plan, https://fs-project-nine.vercel.app, built from `main` on GitHub: every push to `main` updates the live site. The free plan is for non-commercial use.
+- 2026-12-26: on request (the walk after "Step In" had hitches and a cut across the gate, said many times) the walk is now a finished video, not
+  the clip with live effects over it. Correcting, masking, grading and lighting it live asked too much of ordinary graphics, and two pictures
+  moved separately never quite matched. This changes the rule that the clip is "used as delivered": the original stays in
+  `karibu-ndani/video/`, the tools in `karibu-ndani/finishing/` (its page is kept as `.txt`, so it is never built or served). Added:
+  `content/walkVideos.ts`, `lib/walkFit.ts`, `hooks/useWalkVideo.ts`, `animations/walkHandOver.ts`. Removed: videoHandOver, videoSteady, videoFocus,
+  tunnelDive, walkInView, clipMove, smoothTrack, karibuNdaniSteady, clipPan and the clip's sky outlines (all in git at `ce6f9b8`).

@@ -1,17 +1,16 @@
 // The sunset's motion: turns the sunset's progress (0: golden hour, 1: dusk) into its looks (the sun's place, colour
-// and glow, the golden and warm light, the evening grade on the clip, the afterglow), and drives that progress from
-// the clip's own frames, or glides it to a value (Skip, the reduced-motion stills). The sun and the sky's colours are
+// and glow, the golden and warm light, the evening grade on the stills, the afterglow), and glides that progress to a
+// value (Skip, the reduced-motion stills); the walk video has its whole sunset in its own picture. The sun and the sky's colours are
 // painted by animations/skyPainter.ts.
 import { gsap } from "gsap";
-import { eveningGrade, logoGlowDusk, sunPath, sunsetKeys, sunsetOnClip } from "@/content/sunset";
+import { eveningGrade, logoTurnsDusk, sunPath, sunsetKeys } from "@/content/sunset";
 import type { ExperiencePart } from "@/types/karibuNdani";
 import type { SkyPart, SunLook } from "@/types/sunset";
 import { EASE, smoothstep } from "./easing";
-import { onEachVideoFrame } from "./videoFrames";
+import { whenVideoReaches } from "./videoFrames";
 
 type Keys = readonly (readonly [number, number])[];
 
-const clamp01 = (value: number) => Math.min(Math.max(value, 0), 1);
 /** A wash this faint counts as clear. */
 const CLEAR = 0.002;
 /** A grade this close to unchanged counts as none (the filter is then taken off). */
@@ -52,18 +51,13 @@ export function sunLookAt(progress: number): SunLook {
   };
 }
 
-/** The sunset's progress at a moment of the clip (video seconds). */
-export const sunsetAtClipTime = (time: number) => clamp01((time - sunsetOnClip.from) / (sunsetOnClip.to - sunsetOnClip.from));
-
 export type SunsetLight = {
   /** The sunset's progress now (the sun painter reads it each refresh). */
   progress: () => number;
-  /** Shows the sky at `progress` at once. */
-  set: (progress: number) => void;
   /** Glides the sky to `progress` over `seconds`. */
   glideTo: (progress: number, seconds: number) => void;
-  /** Follows the clip in `video` frame by frame until the returned function is called. */
-  followClip: (video: HTMLVideoElement) => () => void;
+  /** Only the logo's glow still changes: once, as the evening comes in the walk `video`, unless stopped before. */
+  followWithLogo: (video: HTMLVideoElement) => () => void;
   /** Stops any glide (leaving the page). */
   stop: () => void;
 };
@@ -100,8 +94,9 @@ export function createSunsetLight(sky: HTMLElement): SunsetLight {
     drawLogoGlow();
   };
   // The logo's pool turns from pale cream to a warm dusk glow, so it never shows as a white patch over the dusk.
-  const drawLogoGlow = () => {
-    const dusk = valueAt(logoGlowDusk, state.progress).toFixed(DIGITS);
+  // Switched once; the header fades between the two by itself (changing it on every frame made the walk drop frames).
+  const drawLogoGlow = (isDusk = state.progress >= logoTurnsDusk.at) => {
+    const dusk = isDusk ? "1" : "0";
     if (dusk === logoDuskShown) return;
     logoDuskShown = dusk;
     document.documentElement.style.setProperty(LOGO_DUSK_PROPERTY, dusk);
@@ -125,21 +120,15 @@ export function createSunsetLight(sky: HTMLElement): SunsetLight {
     const stage = document.querySelector<HTMLElement>(STAGE);
     if (stage && grade) stage.style.filter = graded ? `url(#${grade.id})` : "";
   };
-  const set = (progress: number) => {
-    glide?.kill();
-    state.progress = progress;
-    draw();
-  };
   draw();
 
   return {
     progress: () => state.progress,
-    set,
     glideTo: (progress, seconds) => {
       glide?.kill();
       glide = gsap.to(state, { progress, duration: seconds, ease: EASE.fade, onUpdate: draw });
     },
-    followClip: (video) => onEachVideoFrame(video, (time) => set(sunsetAtClipTime(time))),
+    followWithLogo: (video) => whenVideoReaches(video, logoTurnsDusk.inVideo, () => drawLogoGlow(true)),
     stop: () => glide?.kill(),
   };
 }

@@ -8,9 +8,15 @@
  */
 export type KaribuNdaniPhase = "hidden" | "walking" | "playing" | "stills" | "end";
 
-/**
- * The parts of the experience that its animations find (their data-experience-part): the whole stage (the evening
- * grade is laid on it, and the push into the tunnel), the fading layers, the clip's frame, the canvas its
- * steadied frames are drawn on and the lift on its open doors.
- */
-export type ExperiencePart = "stage" | "layer" | "frame" | "steady" | "lift";
+/** The parts of the experience that its light and sky find (their data-experience-part): the whole stage, a fading layer. */
+export type ExperiencePart = "stage" | "layer";
+
+/** One finished walk video (content/walkVideos.ts). */
+export type WalkVideo = {
+  readonly upTo: number;
+  readonly src: string;
+  readonly width: number;
+  readonly height: number;
+  readonly view: { readonly left: number; readonly top: number; readonly width: number };
+  readonly sun: readonly [number, number];
+};

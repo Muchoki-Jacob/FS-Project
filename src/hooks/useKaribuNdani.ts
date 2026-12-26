@@ -1,19 +1,17 @@
-// React hook that runs the experience after "Walk In": the clip taking over from the landing's open gate and walking on
-// past the hedge arch into the lantern tunnel, diving into its light (or the stills, with reduced motion or when the
-// clip cannot play), then handing on to the hero; and Skip (the Escape key; its button was removed
-// on request, 2026-12-22), which goes straight to the hero.
+// React hook that runs the experience after "Step In": the finished walk video taking over from the landing's open gate
+// and walking on into the lantern tunnel (or the stills, with reduced motion or when the video cannot play), then
+// handing on to the hero; and Skip (the Escape key; its button was removed on request, 2026-12-22).
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { playPart, primeVideo } from "@/animations/karibuNdaniPlayer";
+import { playVideo, primeVideo } from "@/animations/karibuNdaniPlayer";
 import { playStills } from "@/animations/stillsSequence";
-import { startTunnelDive } from "@/animations/tunnelDive";
-import { startVideoFocus } from "@/animations/videoFocus";
+import { whenVideoReaches } from "@/animations/videoFrames";
+import { prepareWalkHandOver } from "@/animations/walkHandOver";
 import { onWalkInComplete } from "@/animations/walkInComplete";
-import { startVideoHandOver } from "@/animations/videoHandOver";
-import { startVideoSteady } from "@/animations/videoSteady";
-import { karibuNdaniStills, karibuNdaniTimings, videoPart } from "@/content/karibuNdani";
+import { karibuNdaniStills, karibuNdaniTimings } from "@/content/karibuNdani";
+import { heroComesInAt } from "@/content/walkVideos";
 import { isPastWalk, type JourneyStep } from "@/lib/journeyStore";
 import { findGateParts } from "@/lib/gateParts";
-import type { KaribuNdaniPhase } from "@/types/karibuNdani";
+import type { KaribuNdaniPhase, WalkVideo } from "@/types/karibuNdani";
 import { useEscapeKey } from "./useEscapeKey";
 
 type Playback = "walking" | "playing" | "stills" | "end";
@@ -24,11 +22,13 @@ type KaribuNdaniOptions = {
   step: JourneyStep;
   /** Reduced motion: no walk and no video, the stills fade in instead. */
   calm: boolean;
-  /** The clip is downloaded in full: warm it up at its start so its first play is as smooth as a replay. */
+  /** The walk video for this screen's shape (null until the page knows its size). */
+  walk: WalkVideo | null;
+  /** It is downloaded in full: warm it up at its start so its first play is as smooth as a replay. */
   loaded: boolean;
 };
 
-export function useKaribuNdani(videoRef: RefObject<HTMLVideoElement | null>, { step, calm, loaded }: KaribuNdaniOptions) {
+export function useKaribuNdani(videoRef: RefObject<HTMLVideoElement | null>, { step, calm, walk, loaded }: KaribuNdaniOptions) {
   const [playback, setPlayback] = useState<Playback>("walking");
   const [stillIndex, setStillIndex] = useState(0);
   const [videoFailed, setVideoFailed] = useState(false);
@@ -42,18 +42,15 @@ export function useKaribuNdani(videoRef: RefObject<HTMLVideoElement | null>, { s
   useEffect(() => {
     const video = videoRef.current;
     if (!loaded || calm || !video) return;
-    stopPrimeRef.current = primeVideo(video, videoPart.from);
+    stopPrimeRef.current = primeVideo(video);
     return () => stopPrimeRef.current();
   }, [loaded, calm, videoRef]);
 
   useEffect(() => {
     if (!walking) return;
     stopPrimeRef.current();
-    let stopHandOver = noop;
-    let stopSteady = noop;
-    let stopFocus = noop;
-    let stopDive = noop;
     let stopShow = noop;
+    let stopWaiting = noop;
     const finish = () => {
       setPlayback("end");
       onWalkInComplete();
@@ -64,55 +61,42 @@ export function useKaribuNdani(videoRef: RefObject<HTMLVideoElement | null>, { s
         setPlayback("stills");
       }, finish);
     };
-    const playVideo = () => {
-      const video = videoRef.current;
-      if (!video) return showStills();
-      stopShow = playPart(video, videoPart, {
+    const [layer] = findGateParts(document, "layer");
+    const video = videoRef.current;
+    // The video is laid over the landing at once, still unseen: it shows once it plays.
+    const handOver = !calm && layer && video && walk ? prepareWalkHandOver(layer, video, walk) : null;
+    if (!handOver || !video) showStills();
+    else {
+      stopShow = playVideo(video, {
         onPlaying: () => {
-          stopSteady = startVideoSteady(video);
-          stopFocus = startVideoFocus(video);
-          // The hero dissolves in while the camera is still moving into the tunnel.
-          stopDive = startTunnelDive(video, finish);
+          handOver.start();
+          // The hero dissolves in while the camera is still moving into the tunnel; the video plays on beneath it.
+          stopWaiting = whenVideoReaches(video, heroComesInAt, finish);
           setPlayback("playing");
         },
-        // The clip has ended; the push into the tunnel goes on by itself until the hero covers it.
-        onStopped: finish,
+        onEnded: finish,
         onFail: () => {
-          stopHandOver();
-          stopSteady();
-          stopFocus();
-          stopDive();
+          stopWaiting();
+          handOver.stop();
           setVideoFailed(true);
           showStills();
         },
       }, karibuNdaniTimings.playableWait);
-    };
-    // The clip's first frame is laid over the landing at once, still hidden: it shows once it plays.
-    const [layer] = findGateParts(document, "layer");
-    const video = videoRef.current;
-    if (calm) showStills();
-    else {
-      if (layer && video) stopHandOver = startVideoHandOver(layer, video);
-      playVideo();
     }
     stopRef.current = () => {
-      stopHandOver();
-      stopSteady();
-      stopFocus();
-      stopDive();
+      stopWaiting();
       stopShow();
     };
     return () => stopRef.current();
-  }, [walking, calm, videoRef]);
+  }, [walking, calm, walk, videoRef]);
 
   // Skip: the walk stops where it is and the hero fades in over it.
   const skip = useCallback(() => {
     stopRef.current();
-    videoRef.current?.pause();
     setSkipped(true);
     setPlayback("end");
     onWalkInComplete();
-  }, [videoRef]);
+  }, []);
 
   const phase = phaseOf(walking, playback, usesStills);
   const moving = phase === "walking" || phase === "playing" || phase === "stills";
@@ -121,7 +105,7 @@ export function useKaribuNdani(videoRef: RefObject<HTMLVideoElement | null>, { s
   return { phase, stillIndex, usesStills, skipped };
 }
 
-// Before "Walk In" nothing shows; after it, the playback says how far along.
+// Before "Step In" nothing shows; after it, the playback says how far along.
 function phaseOf(walking: boolean, playback: Playback, usesStills: boolean): KaribuNdaniPhase {
   if (!walking) return "hidden";
   // With reduced motion there is no walk: the stills begin at once.

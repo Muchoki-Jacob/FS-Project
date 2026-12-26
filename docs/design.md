@@ -100,8 +100,8 @@ looking at only: never shipped, copied or traced (some show characters and art t
   button breathes a soft warm glow (`--gate-button-glow-low`, `--gate-button-glow-high`, 2.8 s; a still glow with reduced
   motion) and lifts slightly on hover, pressing in on tap.
 - After the doors open (2026-12-17) there is one gate only, the landing's own; the brand title is a little
-  smaller (at most 5.5 rem) so the arch fits below it with clear sky. After "Walk In" the user's clip
-  (`public/experience/karibu-ndani-arch.mp4`, served as delivered) carries on from the landing's own picture: through
+  smaller (at most 5.5 rem) so the arch fits below it with clear sky. After "Step In" the walk video (made from
+  the user's clip, 2026-12-26: `content/walkVideos.ts`) carries on from the landing's own picture: through
   the doorway, past the glowing tents, into the lantern-lit hedge arch. Every screen is covered, a phone too
   (2026-12-18: no blurred bands); a phone's view pans with what matters. It no longer holds at the arch (2026-12-19):
   it goes on into the tunnel, and while the camera is still moving into its glow the hero dissolves in over it:

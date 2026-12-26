@@ -2,11 +2,10 @@
 // out where the sun is (lib/sunPlace.ts), draws the open sky as soft masks only when it changed (the measured sky for
 // the sun, a little wider for the sky's colours: skyTintShape), and hands all of it to the sky's colours
 // (animations/skyTintPainter.ts) and the sun (animations/sunPainter.ts).
-import { karibuNdaniTimings } from "@/content/karibuNdani";
 import { skyEdgeSoftness, skyTintShape } from "@/content/sunset";
 import { fitCanvas } from "@/lib/skyCanvas";
 import { bleedSky, drawSkyMask } from "@/lib/skyMask";
-import { sunPoint, type SunAnchor } from "@/lib/sunPlace";
+import { sunPoint } from "@/lib/sunPlace";
 import type { SkyFrame, SkyPart } from "@/types/sunset";
 import { createSkyReader } from "./skyReader";
 import { createSkyTintPainter } from "./skyTintPainter";
@@ -20,8 +19,11 @@ const DETAIL = 0.5;
 /** Open sky shallower than this everywhere (CSS pixels) counts as none. */
 const NO_SKY_PIXELS = 1;
 
-/** Paints the sky's colours and the sun in `sky` (the SunsetSky layer) at the sunset's `progress` until stopped. */
-export function startSkyPainter(sky: HTMLElement, progress: () => number): () => void {
+/**
+ * Paints the sky's colours and the sun in `sky` (the SunsetSky layer) at the sunset's `progress` until stopped.
+ * `overGate`: where the sun settles over the gate picture as the doors open (null: it keeps to its own path).
+ */
+export function startSkyPainter(sky: HTMLElement, progress: () => number, overGate: readonly [number, number] | null): () => void {
   const canvas = (name: SkyPart) => sky.querySelector<HTMLCanvasElement>(`canvas[data-sky-part="${name}"]`);
   const tintCanvas = canvas("tint");
   const sunCanvas = canvas("light");
@@ -46,20 +48,16 @@ export function startSkyPainter(sky: HTMLElement, progress: () => number): () =>
   const sunMask = makeMask((depth) => depth);
   const tintMask = makeMask((depth, width, height) =>
     bleedSky(depth, Math.round(skyTintShape.spread * SAMPLES), skyTintShape.bleed * height));
-  // Where the sun was taken into the clip's frame (lib/sunPlace.ts): kept while the clip shows.
-  let anchor: SunAnchor | null = null;
   let request = 0;
 
   const paint = () => {
     const { innerWidth: width, innerHeight: height } = window;
     const now = progress();
     const look = sunLookAt(now);
-    const { depth, clip } = reader.read(SAMPLES);
-    const placed = sunPoint([look.x, look.y], { width, height }, clip, karibuNdaniTimings.handOver.to, anchor);
-    anchor = placed.anchor;
+    const depth = reader.sky(SAMPLES);
     const skyKey = `${width}x${height} ${depth.map(Math.round).join(" ")}`;
     const frame: SkyFrame = {
-      width, height, detail: DETAIL, progress: now, look, sunAt: placed.point,
+      width, height, detail: DETAIL, progress: now, look, sunAt: sunPoint([look.x, look.y], { width, height }, reader.gate(), overGate),
       skyDepth: depth, hasSky: Math.max(0, ...depth) >= NO_SKY_PIXELS, skyKey,
       sky: () => sunMask(skyKey, depth, width, height), tintSky: () => tintMask(skyKey, depth, width, height),
     };
@@ -68,8 +66,5 @@ export function startSkyPainter(sky: HTMLElement, progress: () => number): () =>
   };
   paint();
 
-  return () => {
-    window.cancelAnimationFrame(request);
-    reader.stop();
-  };
+  return () => window.cancelAnimationFrame(request);
 }

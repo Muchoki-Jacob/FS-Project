@@ -1,5 +1,5 @@
 // The landing camera: one "travel" value moves the stage to a stop in front of the open gate, with the garden deeper.
-// ("Walk In" then hands over to the clip that walks on through the doorway: see animations/videoHandOver.ts.)
+// ("Walk In" then hands over to the clip that walks on through the doorway: see animations/walkHandOver.ts.)
 import { gsap } from "gsap";
 import { GATE_END_SCALE, gardenDepth } from "@/content/gateSequence";
 import { standBackEnd, type DoorwayShare, type ShareBox } from "@/lib/gateCamera";
@@ -33,6 +33,8 @@ export function createCameraRig(layer: HTMLElement, door: DoorwayShare, ring: Sh
   const apply = () => {
     const scale = Math.exp(Math.log(end.scale) * state.travel);
     gsap.set(camera, { scale, xPercent: end.xPercent * state.travel, yPercent: end.yPercent * state.travel });
+    // Noted on the stage, so the sun settles over the gate with the camera (animations/skyReader.ts).
+    if (camera) camera.dataset.travel = `${state.travel}`;
     // The garden sits inside the stage, so this undoes a little of the camera's scale: it grows more slowly.
     gsap.set(gardens, { scale: scale ** -gardenDepth });
   };

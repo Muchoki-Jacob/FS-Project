@@ -49,48 +49,17 @@ the sky colour, like time passing from golden hour to dusk.
    `GATE_END_SCALE.belowText` of clear sky between); on a laptop it never pulls back past the picture's edges, so
    only the ring's base may run off the bottom. The brand text fades in (0.8 s), then the "Walk In" plaque (0.5 s
    later), over the landing's own open gate.
-3. "Walk In" (`animations/videoHandOver.ts`, maths in `lib/walkInView.ts`): the clip karibu-ndani-arch.mp4
-   (`animations/karibuNdaniPlayer.ts`) is downloaded in full once the landing has loaded (`hooks/useFullyLoadedMedia.ts`),
-   then warmed up: played unseen for 0.25 s (its first half second is still) and put back at 0 s, so the decoder is
-   running and the first real play is as smooth as a replay. It starts as soon as it can play through.
-   Its first frame is the open-gate picture itself, measured onto the landing (`videoOnGate`), so it is laid
-   exactly over it and fades in over 0.3 s while the clip still stands (it is still until 0.5 s). From 0.5 to
-   2.3 s of the clip its frame grows from the landing's framing to cover the screen, in step with the clip's own zoom
-   (a smoothstep of the share of the zoom it reaches by 2.3 s), so it sets off as gently as the clip and fades into
-   its pace instead of surging; meanwhile the
-   landing's layer follows the clip's own camera (`videoCameraTrack`, measured on its wall, a flat plane: a zoom and
-   a small shift) and the frame's growth, so the landing around the frame always continues the clip's picture. The
-   frame's edges are softened over 1.5% while the landing shows round it. All of it is driven by the clip's own
-   frames as they are shown (`animations/videoFrames.ts`, requestVideoFrameCallback), and the frame and the landing
-   move as ready-drawn layers; the soft edge is set once, not redrawn each frame. The video's own box is its whole
-   frame, covering the screen and centred, so the parts beyond the screen are really there to move into view. The
-   frame covers every screen, a phone too (on request, 2026-12-18: no blurred bands). Once the hand-over has ended,
-   `animations/videoFocus.ts` moves the frame with each frame shown: on a narrow screen it pans across to what
-   matters (`videoFocusTrack`, a smooth curve through keys read from the clip: the way ahead, the tents as they pass,
-   the turn toward the arch, the tunnel's middle at the stop), and on a wide window, which crops the frame's height,
-   it slides down as the walk brakes so the arch's tip stays in view (`stoppingArch`). Both stay within the frame's
-   edges, less the steadying's largest move. The move is made on every screen refresh from the clip's running time,
-   not with each new video frame, and follows its target gently (about 0.15 s): as the clip brakes its frames come
-   further apart, and the running time advances unevenly between refreshes, so a move made only with each frame, or
-   exactly with the time, went in steps. Both moves are finished before the clip brakes (the pan by 8.5 s, the wide
-   window's slide over the second before 8.7 s) and the frame then holds still (2026-12-18, measured in Chrome on a
-   phone-sized frame: 2.5 px of movement in the whole stop). In slow motion each frame of the clip stays up to 0.3 s,
-   so the picture moves in steps; a pan still gliding under it made those steps read as shaking on a phone, while a
-   laptop, whose frame was still, looked smooth. The clip's own camera brings the arch to the middle as it stops. Through the turn
-   toward the arch the clip's own camera stalls (its sideways drift dies away), jumps about 50 px in one frame
-   (5.93 s), races, slows and races again. `animations/videoSteady.ts` moves each frame, on the browser's
-   new-frame callback, by that frame's correction (`content/karibuNdaniSteady.ts`: measured frame to frame, smoothed
-   with a 0.4 s Gaussian, 3.0 to 8.2 s), enlarging the frame only as much as this screen needs to hide its moved
-   edges (up to about 7.5% on a 16:9 screen, eased in and out). By 9.7 s the whole hedge arch is in view and the
-   sunset has reached dusk. Into the tunnel (2026-12-19, on request: the walk no longer brakes to a stop at the arch
-   under a "Karibu ndani" card): the clip plays on at normal speed to its end (11.9 s), at the tunnel's mouth. From
-   10.4 s `animations/tunnelDive.ts` scales the stage toward the tunnel's glowing middle (aimed once, at 56% across and
-   64% down the clip's frame as drawn), the push growing with the square of the time gone (to 1.8x by the clip's end).
-   At 10.9 s, mid-push, it calls `onWalkInComplete`, and the hero dissolves in over the moving tunnel (1.4 s), still
-   (an arrival zoom was tried and removed on request, the same day). Its photo is mounted from the start, hidden, so
-   it is loaded before the handover. No screen of its own between them (a golden lantern-light screen was tried and removed, on request, the
-   same day: the change should hardly be noticed). Escape goes
-   straight to the hero. If the clip has not started 8 s after "Walk In", or fails, the stills take over.
+3. "Step In" (2026-12-26, replacing the live hand-over, steadying, pan, light and tunnel push): one finished video of the walk, its
+   camera, light and sunset already in the picture, made from the user's clip (`karibu-ndani/finishing/README.md`). One for each screen
+   shape (`content/walkVideos.ts`), chosen by `hooks/useWalkVideo.ts`, downloaded in full once the landing has loaded, then warmed up:
+   played unseen for 0.25 s and put back at its start. `animations/walkHandOver.ts` lays it exactly over the landing (maths in
+   `lib/walkFit.ts`), where it fades in over 0.3 s while it is still, then grows to cover the screen from 0.4 to 3.2 s: one transform
+   the browser runs by itself. The landing is hidden as soon as it is covered and its sun stops being painted, so the browser has
+   only the video to draw. The logo's glow is switched once, at 6 s, and fades by CSS (changing it on every frame made the walk drop
+   frames). At 10.7 s, while the camera is still moving into the tunnel, `onWalkInComplete` brings the hero in over it (1.4 s).
+   Escape goes straight to the hero. If the video has not started 8 s after "Step In", or fails, the stills take over.
+   Measured on the finished videos: the camera's pace never changes by more than 0.6 px from one frame to the next on the wide one (the
+   original clip: 61 px at 5.97 s).
 4. Reduced motion: "Karibu ndani" fades to a still of the garden, which fades away onto the stage set at the same
    stop (doors open). After "Walk In" there is no walk: the stills (`animations/stillsSequence.ts`) fade in over the
    landing one after another (1.2 s fade, 1.6 s hold): tents, then arch-tunnel. Then the hero, with no dive. If the video cannot
@@ -252,6 +221,10 @@ directly inside the gate layer.
 - The haze at about 7 to 8 s, left of the arch (checked 2026-12-18): it is in the clip itself (seen in its frames
   decoded directly, without the page), where the tents fade into a milky band; the steadying's enlargement does not
   cause it. It is left as delivered.
+
+> Since 2026-12-26 the walk video carries all of the light above in its own picture; the live layers now serve only the landing's
+> sun and the reduced-motion stills. The notes above and below on the clip's frames, steadying and layers over the playing video are kept as the record
+> of how that light was designed (the values in `content/sunset.ts` are the ones the videos were made with).
 
 ## Performance of the light layers (2026-12-18)
 - Measured in Chrome on a phone-sized frame (production build): every layer drawn over the playing video costs the

@@ -15,6 +15,8 @@ type HeaderProps = {
 };
 
 const BACKING_FADE_SECONDS = 0.8;
+/** The pool turns from pale to dusk over this long. */
+const DUSK_FADE_SECONDS = 1.1;
 /** Set by the sunset (animations/sunsetLight.ts): 0 the pale pool, 1 its warm dusk glow. */
 const DUSK = "var(--logo-dusk, 0)";
 
@@ -29,8 +31,8 @@ export function Header({ logoSrc, logoWidth, logoHeight, logoAlt, backed = false
           className={`absolute -inset-x-6 -inset-y-4 transition-opacity ${backed ? "opacity-100" : "opacity-0"}`}
           style={{ transitionDuration: `${BACKING_FADE_SECONDS}s` }}
         >
-          <div className="absolute inset-0 bg-(image:--logo-backing)" style={{ opacity: `calc(1 - ${DUSK})` }} />
-          <div className="absolute inset-0 bg-(image:--logo-backing-dusk)" style={{ opacity: DUSK }} />
+          <div className="absolute inset-0 bg-(image:--logo-backing) transition-opacity" style={{ opacity: `calc(1 - ${DUSK})`, transitionDuration: `${DUSK_FADE_SECONDS}s` }} />
+          <div className="absolute inset-0 bg-(image:--logo-backing-dusk) transition-opacity" style={{ opacity: DUSK, transitionDuration: `${DUSK_FADE_SECONDS}s` }} />
         </div>
         <Image src={logoSrc} alt={logoAlt} width={logoWidth} height={logoHeight} preload className="relative h-14 w-auto max-[23rem]:h-10 sm:h-20" />
       </div>

@@ -56,4 +56,4 @@ export type GlowRing = readonly [at: number, colour: string, alpha: number];
  * The pictures whose open sky is measured (content/skyOutlines.ts), named on each one's element by its
  * data-sky-outline attribute, so the sun is only drawn in their sky (animations/skyReader.ts).
  */
-export type SkyOutlineName = "gateClosed" | "clip" | "tents" | "archTunnel";
+export type SkyOutlineName = "gateClosed" | "tents" | "archTunnel";

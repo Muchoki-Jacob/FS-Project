@@ -2,11 +2,11 @@
 // waits on the network mid-way (the first play is then as smooth as a replay). Falls back to the file's own address.
 import { useEffect, useState } from "react";
 
-export function useFullyLoadedMedia(src: string, enabled: boolean): string | undefined {
+export function useFullyLoadedMedia(src: string | undefined, enabled: boolean): string | undefined {
   const [local, setLocal] = useState<string>();
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !src) return;
     const abort = new AbortController();
     let address = "";
     fetch(src, { signal: abort.signal })
@@ -23,6 +23,7 @@ export function useFullyLoadedMedia(src: string, enabled: boolean): string | und
       });
     return () => {
       abort.abort();
+      setLocal(undefined);
       if (address) URL.revokeObjectURL(address);
     };
   }, [src, enabled]);

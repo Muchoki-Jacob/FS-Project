@@ -131,3 +131,4 @@ Tick items off as they are done.
 - [x] The scrollbar's orange handle visible again (2026-12-22).
 - [x] The camera's turn toward the arch without a shake; the sun sets to the south-west, behind the second tent, never drifting
   back (2026-12-22).
+- [x] The walk after "Step In" as one finished, steady video for each screen shape, nothing worked out live (2026-12-26).
